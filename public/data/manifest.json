@@ -6,7 +6,10 @@
     "days": 30,
     "interval_min": 10,
     "intervals_per_turbine": 4320,
-    "total_timestamps": 43200
+    "total_timestamps": 43200,
+    "raw_alarms": 218,
+    "events": 14,
+    "confirmed_anomalies": 4
   },
   "turbines": [
     "WT-01",

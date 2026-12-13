@@ -78,9 +78,11 @@ export interface EventRecord {
   turbineId: string;
   startTime: string; // ISO timestamp
   endTime: string; // ISO timestamp
-  rawAlarmIds: string[];
-  evidenceIds: string[];
-  workOrderId: string | null;
+  raw_alarm_ids: string[];
+  evidence: string[]; // Array of alarm IDs that serve as evidence
+  work_order_id: string | null;
+  rule_id: string;
+  rule_summary: string;
   description: string;
 }
 
@@ -160,11 +162,7 @@ export interface BaselineSet {
     startTime: string;
     endTime: string;
   };
-  baselines: {
-    metric: string;
-    mean: number;
-    std: number;
-  }[];
+  baselines: Record<string, { mean: number; std: number }>;
 }
 
 export interface CalendarEntry {
@@ -173,4 +171,25 @@ export interface CalendarEntry {
   startTime: string; // ISO timestamp
   endTime: string; // ISO timestamp
   description: string;
+}
+
+export interface Manifest {
+  seed: number;
+  version: string;
+  counts: {
+    turbines: number;
+    days: number;
+    interval_min: number;
+    intervals_per_turbine: number;
+    total_timestamps: number;
+    raw_alarms?: number;
+    events?: number;
+    confirmed_anomalies?: number;
+  };
+  turbines: string[];
+  timeRange: {
+    start: string;
+    end: string;
+  };
+  files: Record<string, string>;
 }
