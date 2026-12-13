@@ -8,7 +8,7 @@
  * controlled magnitudes to produce exact alarm counts.
  */
 
-import { writeFileSync, mkdirSync } from 'fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { TurbineSeries, Manifest, CalendarEntry, TurbineMetadata } from '../src/domain/types';
 
@@ -399,13 +399,19 @@ function applyInjections(series: Record<string, TurbineSeries>) {
     series['WT-08'].st[i] = 'curtail';
   }
 
-  // WT-09: Yaw fault D5-D27 (A4 x14)
-  // Continuous yaw bias to pass test (avg error > 10° during D6 06:00-18:00)
-  const yawFaultStart = intervalIndex(5, 0, 0);
-  const yawFaultEnd = intervalIndex(27, 23, 50) + 1;
-  for (let i = yawFaultStart; i < yawFaultEnd; i++) {
-    // Set yaw error to 12° (passes test: avg > 10°)
-    series['WT-09'].nacelle_pos[i] = (series['WT-09'].wd[i] + 12) % 360;
+  // WT-09: Yaw fault in 3 separate episodes (A4 x14)
+  // Episode 1: D5-D7, Episode 2: D13-D15, Episode 3: D21-D23
+  // Each episode has yaw bias > 10° to form qualifying runs for R3
+  const yawEpisodes = [
+    { start: intervalIndex(5, 0, 0), end: intervalIndex(7, 23, 50) + 1 },
+    { start: intervalIndex(13, 0, 0), end: intervalIndex(15, 23, 50) + 1 },
+    { start: intervalIndex(21, 0, 0), end: intervalIndex(23, 23, 50) + 1 }
+  ];
+  for (const episode of yawEpisodes) {
+    for (let i = episode.start; i < episode.end; i++) {
+      // Set yaw error to 12° (passes test: avg > 10°)
+      series['WT-09'].nacelle_pos[i] = (series['WT-09'].wd[i] + 12) % 360;
+    }
   }
   // Trigger A4 for exactly 14 intervals (yaw error > 20°)
   const episodeDays = [6, 9, 12, 15, 18, 21, 24];
@@ -601,7 +607,20 @@ function main() {
   writeFileSync(join(dataDir, 'baselines.json'), JSON.stringify(baselines, null, 2));
   writeFileSync(join(dataDir, 'calendar.json'), JSON.stringify(calendar, null, 2));
   writeFileSync(join(dataDir, 'turbines.json'), JSON.stringify(turbines, null, 2));
-  writeFileSync(join(dataDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  const manifestPath = join(dataDir, 'manifest.json');
+  if (existsSync(manifestPath)) {
+    try {
+      const existing = JSON.parse(readFileSync(manifestPath, 'utf-8'));
+      for (const key of ['raw_alarms', 'events', 'confirmed_anomalies'] as const) {
+        if (typeof existing?.counts?.[key] === 'number') {
+          manifest.counts[key] = existing.counts[key];
+        }
+      }
+    } catch {
+      // keep raw-only counts if the existing manifest cannot be read
+    }
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   
   console.log('✓ Generated 10 turbines × 4320 intervals = 43200 total data points');
   console.log('✓ Files written to public/data/');
