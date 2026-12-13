@@ -25,9 +25,9 @@
     "end": "2026-01-30T23:50:00.000Z"
   },
   "files": {
-    "scada": "public/data/scada/WT-XX.json",
-    "turbines": "public/data/turbines.json",
+    "scada": "public/data/scada/{turbineId}.json",
     "baselines": "public/data/baselines.json",
-    "calendar": "public/data/calendar.json"
+    "calendar": "public/data/calendar.json",
+    "turbines": "public/data/turbines.json"
   }
 }
