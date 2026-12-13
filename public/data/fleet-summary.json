@@ -1,0 +1,155 @@
+{
+  "availability": 96.8,
+  "confirmedAnomalies": 4,
+  "estimatedLostEnergyMWh": 2.4000000000000004,
+  "workOrderCount": 5,
+  "priorityQueue": [
+    {
+      "turbineId": "WT-03",
+      "reason": "齿轮箱油温残差异常",
+      "lostEnergyMWh": 0.8
+    },
+    {
+      "turbineId": "WT-07",
+      "reason": "变桨角不对称+电机电流异常",
+      "lostEnergyMWh": 0.8
+    },
+    {
+      "turbineId": "WT-05",
+      "reason": "Region 2 功率残差异常",
+      "lostEnergyMWh": 0.8
+    }
+  ],
+  "convergenceFunnel": {
+    "rawAlarms": 218,
+    "events": 14,
+    "nonBenign": 8,
+    "confirmed": 4
+  },
+  "farmGrid": [
+    {
+      "turbineId": "WT-01",
+      "healthScore": 100,
+      "eventCount": 1,
+      "confirmedAnomalies": 0,
+      "currentPower": 133.09808005673437,
+      "status": "正常"
+    },
+    {
+      "turbineId": "WT-02",
+      "healthScore": 92,
+      "eventCount": 2,
+      "confirmedAnomalies": 0,
+      "currentPower": 168.71790154947647,
+      "status": "数据质量"
+    },
+    {
+      "turbineId": "WT-03",
+      "healthScore": 70,
+      "eventCount": 1,
+      "confirmedAnomalies": 1,
+      "currentPower": 210.18538770426306,
+      "status": "异常"
+    },
+    {
+      "turbineId": "WT-04",
+      "healthScore": 100,
+      "eventCount": 2,
+      "confirmedAnomalies": 0,
+      "currentPower": 257.9449829655386,
+      "status": "正常"
+    },
+    {
+      "turbineId": "WT-05",
+      "healthScore": 82,
+      "eventCount": 1,
+      "confirmedAnomalies": 1,
+      "currentPower": 281.19701859997286,
+      "status": "异常"
+    },
+    {
+      "turbineId": "WT-06",
+      "healthScore": 92,
+      "eventCount": 1,
+      "confirmedAnomalies": 0,
+      "currentPower": 374.1182785853346,
+      "status": "数据质量"
+    },
+    {
+      "turbineId": "WT-07",
+      "healthScore": 70,
+      "eventCount": 2,
+      "confirmedAnomalies": 1,
+      "currentPower": 443.42086783274414,
+      "status": "异常"
+    },
+    {
+      "turbineId": "WT-08",
+      "healthScore": 100,
+      "eventCount": 1,
+      "confirmedAnomalies": 0,
+      "currentPower": 520.7933439644198,
+      "status": "正常"
+    },
+    {
+      "turbineId": "WT-09",
+      "healthScore": 82,
+      "eventCount": 1,
+      "confirmedAnomalies": 1,
+      "currentPower": 606.6801514248074,
+      "status": "异常"
+    },
+    {
+      "turbineId": "WT-10",
+      "healthScore": 100,
+      "eventCount": 2,
+      "confirmedAnomalies": 0,
+      "currentPower": 701.5257346583506,
+      "status": "正常"
+    }
+  ],
+  "dataQualityBanner": [
+    {
+      "turbineId": "WT-01",
+      "issue": "计划维护窗口"
+    },
+    {
+      "turbineId": "WT-02",
+      "issue": "传感器冻结（数据质量）"
+    },
+    {
+      "turbineId": "WT-06",
+      "issue": "通信中断（数据质量）"
+    },
+    {
+      "turbineId": "WT-08",
+      "issue": "电网限功率"
+    }
+  ],
+  "notTodayList": [
+    {
+      "turbineId": "WT-02",
+      "reason": "短暂波动，无规则触发"
+    },
+    {
+      "turbineId": "WT-04",
+      "reason": "短暂波动，无规则触发"
+    },
+    {
+      "turbineId": "WT-04",
+      "reason": "短暂波动，无规则触发"
+    },
+    {
+      "turbineId": "WT-07",
+      "reason": "短暂波动，无规则触发"
+    },
+    {
+      "turbineId": "WT-10",
+      "reason": "短暂波动，无规则触发"
+    },
+    {
+      "turbineId": "WT-10",
+      "reason": "短暂波动，无规则触发"
+    }
+  ]
+}
