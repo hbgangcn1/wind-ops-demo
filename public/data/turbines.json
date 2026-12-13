@@ -1,0 +1,102 @@
+[
+  {
+    "turbineId": "WT-01",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-01-15"
+  },
+  {
+    "turbineId": "WT-02",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 85,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-02-15"
+  },
+  {
+    "turbineId": "WT-03",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 90,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-03-15"
+  },
+  {
+    "turbineId": "WT-04",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-04-15"
+  },
+  {
+    "turbineId": "WT-05",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 85,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-05-15"
+  },
+  {
+    "turbineId": "WT-06",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 90,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-06-15"
+  },
+  {
+    "turbineId": "WT-07",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-07-15"
+  },
+  {
+    "turbineId": "WT-08",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 85,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-08-15"
+  },
+  {
+    "turbineId": "WT-09",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 90,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-09-15"
+  },
+  {
+    "turbineId": "WT-10",
+    "model": "Vestas V110-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25,
+    "commissionDate": "2024-10-15"
+  }
+]
