@@ -12,18 +12,9 @@ function PlaceholderPanel({ title, children }: { title: string; children: ReactN
   )
 }
 
-function FleetOverviewPage() {
-  return (
-    <>
-      <PageHeader
-        title="全场总览"
-        description="从告警收敛到处置，先看清今天需要关注的机组。"
-      />
-      <PlaceholderPanel title="总览工作区已就绪">
-        后续任务将在此接入优先级队列、收敛漏斗与机组状态，让夜班值班员先处理最重要的异常。
-      </PlaceholderPanel>
-    </>
-  )
+async function loadFleetOverviewPage() {
+  const { FleetOverviewPage } = await import('@/pages/fleet/FleetOverviewPage')
+  return { Component: FleetOverviewPage }
 }
 
 function DiagnosisPage() {
@@ -95,8 +86,8 @@ const router = createBrowserRouter([
     path: '/',
     element: <AppShell />,
     children: [
-      { index: true, lazy: async () => ({ Component: FleetOverviewPage }) },
-      { path: 'fleet', lazy: async () => ({ Component: FleetOverviewPage }) },
+      { index: true, lazy: loadFleetOverviewPage },
+      { path: 'fleet', lazy: loadFleetOverviewPage },
       { path: 'diagnosis/:turbineId', lazy: async () => ({ Component: DiagnosisPage }) },
       { path: 'work-order/:workOrderId', lazy: async () => ({ Component: WorkOrderPage }) },
       { path: 'data-model', lazy: async () => ({ Component: DataModelPage }) },
