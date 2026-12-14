@@ -3,6 +3,7 @@ import {
   validateAlarms,
   validateBaselines,
   validateCalendar,
+  validateDataCard,
   validateDemoScript,
   validateEvents,
   validateFleetSummary,
@@ -12,6 +13,7 @@ import {
 import type { BaselineSetZ, CalendarEntryZ, TurbineSeriesZ } from "./schema"
 
 export type FleetSummary = ReturnType<typeof validateFleetSummary>
+export type DataCardData = ReturnType<typeof validateDataCard>
 
 export type FleetOverviewData = {
   summary: FleetSummary
@@ -49,6 +51,10 @@ export function loadEvents(signal?: AbortSignal) {
 
 export function loadWorkOrders(signal?: AbortSignal) {
   return loadJson("work-orders.json", validateWorkOrders, signal)
+}
+
+export function loadDataCard(signal?: AbortSignal) {
+  return loadJson("data-card.json", validateDataCard, signal)
 }
 
 export type DemoScript = ReturnType<typeof validateDemoScript>

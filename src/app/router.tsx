@@ -1,16 +1,6 @@
-import type { ReactNode } from 'react'
 import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageHeader } from '@/components/layout/PageHeader'
-
-function PlaceholderPanel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="placeholder-panel">
-      <h2>{title}</h2>
-      <p>{children}</p>
-    </section>
-  )
-}
 
 async function loadFleetOverviewPage() {
   const { FleetOverviewPage } = await import('@/pages/fleet/FleetOverviewPage')
@@ -27,18 +17,9 @@ async function loadWorkOrderDraftPage() {
   return { Component: WorkOrderDraftPage }
 }
 
-function DataModelPage() {
-  return (
-    <>
-      <PageHeader
-        title="数据与模型"
-        description="查看合成数据来源、确定性规则、适用边界与真实试点条件。"
-      />
-      <PlaceholderPanel title="数据说明工作区已就绪">
-        后续任务将在此接入数据卡、规则清单与局限说明。合成数据会始终明确标注，不作准确率承诺。
-      </PlaceholderPanel>
-    </>
-  )
+async function loadDataModelCardPage() {
+  const { DataModelCardPage } = await import('@/pages/model-card/DataModelCardPage')
+  return { Component: DataModelCardPage }
 }
 
 function NotFoundPage() {
@@ -66,7 +47,7 @@ const router = createBrowserRouter([
       { path: 'fleet', lazy: loadFleetOverviewPage },
       { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
       { path: 'work-order/:workOrderId', lazy: loadWorkOrderDraftPage },
-      { path: 'data-model', lazy: async () => ({ Component: DataModelPage }) },
+      { path: 'data-model', lazy: loadDataModelCardPage },
       { path: '*', lazy: async () => ({ Component: NotFoundPage }) },
     ],
   },

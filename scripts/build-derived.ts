@@ -243,14 +243,14 @@ function generateDataCard(events: EventRecord[]) {
         faultType: '变桨卡滞',
         startTime: '2026-01-15T00:00:00Z',
         endTime: '2026-01-28T23:50:00Z',
-        description: '叶片 2 变桨角 +2.1°，电机电流 2.5×',
+        description: '叶片 2 变桨角 +2.6°，电机电流 2.5×',
       },
       {
         turbineId: 'WT-09',
         faultType: '偏航偏差',
         startTime: '2026-01-05T00:00:00Z',
         endTime: '2026-01-27T23:50:00Z',
-        description: '偏航偏差 +12°，7 个事件窗口',
+        description: '偏航偏差 +12°，3 段独立偏航偏差，另有 7 个 A4 突增日（14 条 A4 报警）',
       },
       {
         turbineId: 'WT-05',
