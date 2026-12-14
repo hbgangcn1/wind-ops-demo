@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "build": "vite build && bun scripts/postbuild.ts",
     "preview": "vite preview",
+    "test": "bun test",
+    "typecheck": "tsc -b",
     "data:raw": "bun run scripts/generate-raw.ts",
     "data:build": "bun run scripts/build-derived.ts",
-    "smoke": "bun run scripts/smoke.ts"
+    "data:generate": "bun run data:raw && bun run data:build",
+    "smoke": "bun run scripts/smoke.ts",
+    "lint": "oxlint"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
