@@ -209,6 +209,55 @@ export const ManifestSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Diagnosis SCADA, baselines, and calendar
+// ---------------------------------------------------------------------------
+const nullableNumberArray = z.array(z.number().nullable());
+
+export const TurbineSeriesSchema = z.object({
+  turbineId: z.string(),
+  t: z.array(z.string()),
+  ws: nullableNumberArray,
+  wd: nullableNumberArray,
+  p: nullableNumberArray,
+  pitch1: nullableNumberArray,
+  pitch2: nullableNumberArray,
+  pitch3: nullableNumberArray,
+  pmc1: nullableNumberArray,
+  pmc2: nullableNumberArray,
+  pmc3: nullableNumberArray,
+  nacelle_pos: nullableNumberArray,
+  gb_oil_t: nullableNumberArray,
+  gen_t: nullableNumberArray,
+  vib: nullableNumberArray,
+  amb_t: nullableNumberArray,
+  st: z.array(z.string()),
+});
+export type TurbineSeriesZ = z.infer<typeof TurbineSeriesSchema>;
+
+export const BaselineSetSchema = z.object({
+  turbineId: z.string(),
+  fitWindow: z.object({
+    startTime: z.string(),
+    endTime: z.string(),
+  }),
+  baselines: z.record(
+    z.string(),
+    z.object({ mean: z.number(), std: z.number() }),
+  ),
+});
+export type BaselineSetZ = z.infer<typeof BaselineSetSchema>;
+
+export const CalendarEntrySchema = z.object({
+  id: z.string(),
+  turbineId: z.string(),
+  type: z.enum(['maintenance', 'curtailment', 'data_quality', 'fault', 'other']),
+  startTime: z.string(),
+  endTime: z.string(),
+  description: z.string(),
+});
+export type CalendarEntryZ = z.infer<typeof CalendarEntrySchema>;
+
+// ---------------------------------------------------------------------------
 // Validators
 // ---------------------------------------------------------------------------
 export function validateAlarms(data: unknown): RawAlarmZ[] {
@@ -233,4 +282,16 @@ export function validateDataCard(data: unknown): z.infer<typeof DataCardSchema> 
 
 export function validateDemoScript(data: unknown): z.infer<typeof DemoScriptSchema> {
   return DemoScriptSchema.parse(data);
+}
+
+export function validateScadaSeries(data: unknown): TurbineSeriesZ {
+  return TurbineSeriesSchema.parse(data);
+}
+
+export function validateBaselines(data: unknown): BaselineSetZ[] {
+  return z.array(BaselineSetSchema).parse(data);
+}
+
+export function validateCalendar(data: unknown): CalendarEntryZ[] {
+  return z.array(CalendarEntrySchema).parse(data);
 }

@@ -17,21 +17,9 @@ async function loadFleetOverviewPage() {
   return { Component: FleetOverviewPage }
 }
 
-function DiagnosisPage() {
-  const { turbineId } = useParams()
-  const turbine = turbineId?.toUpperCase() ?? '机组'
-
-  return (
-    <>
-      <PageHeader
-        title={`${turbine} 单机诊断`}
-        description="沿证据链检查信号、基线、替代解释与改判条件。"
-      />
-      <PlaceholderPanel title="诊断工作区已就绪">
-        后续任务将在此接入可检查的证据链。规则与证据形成故障假设，生成文字只负责解释与起草。
-      </PlaceholderPanel>
-    </>
-  )
+async function loadTurbineDiagnosisPage() {
+  const { TurbineDiagnosisPage } = await import('@/pages/diagnosis/TurbineDiagnosisPage')
+  return { Component: TurbineDiagnosisPage }
 }
 
 function WorkOrderPage() {
@@ -88,7 +76,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, lazy: loadFleetOverviewPage },
       { path: 'fleet', lazy: loadFleetOverviewPage },
-      { path: 'diagnosis/:turbineId', lazy: async () => ({ Component: DiagnosisPage }) },
+      { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
       { path: 'work-order/:workOrderId', lazy: async () => ({ Component: WorkOrderPage }) },
       { path: 'data-model', lazy: async () => ({ Component: DataModelPage }) },
       { path: '*', lazy: async () => ({ Component: NotFoundPage }) },

@@ -1,9 +1,14 @@
-import type { EventRecord, WorkOrder } from "@/domain/types"
+import type { EventRecord, RawAlarm, WorkOrder } from "@/domain/types"
 import {
+  validateAlarms,
+  validateBaselines,
+  validateCalendar,
   validateEvents,
   validateFleetSummary,
+  validateScadaSeries,
   validateWorkOrders,
 } from "./schema"
+import type { BaselineSetZ, CalendarEntryZ, TurbineSeriesZ } from "./schema"
 
 export type FleetSummary = ReturnType<typeof validateFleetSummary>
 
@@ -53,4 +58,38 @@ export async function loadFleetOverview(signal?: AbortSignal): Promise<FleetOver
   ])
 
   return { summary, events, workOrders }
+}
+
+export type TurbineDiagnosisData = {
+  events: EventRecord[]
+  alarms: RawAlarm[]
+  scada: TurbineSeriesZ
+  baseline: BaselineSetZ
+  workOrders: WorkOrder[]
+  calendar: CalendarEntryZ[]
+}
+
+export function loadAlarms(signal?: AbortSignal) {
+  return loadJson("alarms.json", validateAlarms, signal)
+}
+
+export async function loadTurbineDiagnosis(
+  turbineId: string,
+  signal?: AbortSignal,
+): Promise<TurbineDiagnosisData> {
+  const [events, alarms, scada, baselines, workOrders, calendar] = await Promise.all([
+    loadEvents(signal),
+    loadAlarms(signal),
+    loadJson(`scada/${turbineId}.json`, validateScadaSeries, signal),
+    loadJson("baselines.json", validateBaselines, signal),
+    loadWorkOrders(signal),
+    loadJson("calendar.json", validateCalendar, signal),
+  ])
+  const baseline = baselines.find((candidate) => candidate.turbineId === turbineId)
+
+  if (!baseline) {
+    throw new Error(`${turbineId} 缺少基线数据，无法形成对照。`)
+  }
+
+  return { events, alarms, scada, baseline, workOrders, calendar }
 }
