@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "data:raw": "bun run scripts/generate-raw.ts",
-    "data:build": "bun run scripts/build-derived.ts"
+    "data:build": "bun run scripts/build-derived.ts",
+    "smoke": "bun run scripts/smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
