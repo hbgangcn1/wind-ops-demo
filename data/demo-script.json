@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "route": "/",
+      "title": "全场收敛",
+      "description": "查看 218 条原始报警如何收敛为 14 个事件和 4 个确认异常"
+    },
+    {
+      "step": 2,
+      "route": "/diagnosis/wt-03",
+      "title": "证据链",
+      "description": "检查 WT-03 齿轮箱过热的证据、替代解释和改判条件"
+    },
+    {
+      "step": 3,
+      "route": "/work-order/wo-evt-04",
+      "title": "工单闭环",
+      "description": "查看工单建议，接受、修改或驳回"
+    }
+  ]
+}

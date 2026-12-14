@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WT-01",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-02",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-03",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-04",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-05",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-06",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-07",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-08",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-09",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  },
+  {
+    "id": "WT-10",
+    "model": "Vestas V90-2.0",
+    "hubHeight": 80,
+    "ratedPower": 2000,
+    "cutInWindSpeed": 3,
+    "ratedWindSpeed": 12,
+    "cutOutWindSpeed": 25
+  }
+]

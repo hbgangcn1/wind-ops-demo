@@ -1,0 +1,236 @@
+[
+  {
+    "workOrderId": "WO-EVT-04",
+    "status": "draft",
+    "priority": "P1",
+    "turbineId": "WT-03",
+    "component": "齿轮箱",
+    "symptom": "齿轮箱油温残差异常",
+    "evidenceSummary": "事件 EVT-04 包含 64 条原始报警，时间窗口 2026-01-18T05:00:00.000Z 至 2026-01-30T18:00:00.000Z。",
+    "inspectionSteps": [
+      {
+        "step": 1,
+        "action": "检查 SCADA 趋势",
+        "expectedResult": "确认异常模式持续"
+      },
+      {
+        "step": 2,
+        "action": "现场巡检",
+        "expectedResult": "目视检查部件状态"
+      },
+      {
+        "step": 3,
+        "action": "振动/温度测量",
+        "expectedResult": "定量评估异常程度"
+      },
+      {
+        "step": 4,
+        "action": "油样分析（如适用）",
+        "expectedResult": "实验室检测污染物"
+      }
+    ],
+    "tools": [
+      "振动分析仪",
+      "红外热像仪",
+      "油样瓶"
+    ],
+    "spareParts": [
+      "待现场评估"
+    ],
+    "estimatedDowntime": "4-8 小时",
+    "safetyNotes": [
+      "穿戴 PPE",
+      "遵循锁定/标定程序",
+      "注意高空作业安全"
+    ],
+    "owner": "待分配",
+    "dueTime": "2026-12-21T01:56:01.510Z",
+    "aiDraftLabel": "AI 草稿，需人工确认"
+  },
+  {
+    "workOrderId": "WO-EVT-07",
+    "status": "draft",
+    "priority": "P2",
+    "turbineId": "WT-05",
+    "component": "发电机",
+    "symptom": "Region 2 功率残差异常",
+    "evidenceSummary": "事件 EVT-07 包含 26 条原始报警，时间窗口 2026-01-15T10:00:00.000Z 至 2026-01-15T14:10:00.000Z。",
+    "inspectionSteps": [
+      {
+        "step": 1,
+        "action": "检查 SCADA 趋势",
+        "expectedResult": "确认异常模式持续"
+      },
+      {
+        "step": 2,
+        "action": "现场巡检",
+        "expectedResult": "目视检查部件状态"
+      },
+      {
+        "step": 3,
+        "action": "振动/温度测量",
+        "expectedResult": "定量评估异常程度"
+      },
+      {
+        "step": 4,
+        "action": "油样分析（如适用）",
+        "expectedResult": "实验室检测污染物"
+      }
+    ],
+    "tools": [
+      "振动分析仪",
+      "红外热像仪",
+      "油样瓶"
+    ],
+    "spareParts": [
+      "待现场评估"
+    ],
+    "estimatedDowntime": "4-8 小时",
+    "safetyNotes": [
+      "穿戴 PPE",
+      "遵循锁定/标定程序",
+      "注意高空作业安全"
+    ],
+    "owner": "待分配",
+    "dueTime": "2026-12-21T01:56:01.510Z",
+    "aiDraftLabel": "AI 草稿，需人工确认"
+  },
+  {
+    "workOrderId": "WO-EVT-09",
+    "status": "draft",
+    "priority": "P1",
+    "turbineId": "WT-07",
+    "component": "变桨系统",
+    "symptom": "变桨角不对称+电机电流异常",
+    "evidenceSummary": "事件 EVT-09 包含 22 条原始报警，时间窗口 2026-01-15T12:50:00.000Z 至 2026-01-28T19:20:00.000Z。",
+    "inspectionSteps": [
+      {
+        "step": 1,
+        "action": "检查 SCADA 趋势",
+        "expectedResult": "确认异常模式持续"
+      },
+      {
+        "step": 2,
+        "action": "现场巡检",
+        "expectedResult": "目视检查部件状态"
+      },
+      {
+        "step": 3,
+        "action": "振动/温度测量",
+        "expectedResult": "定量评估异常程度"
+      },
+      {
+        "step": 4,
+        "action": "油样分析（如适用）",
+        "expectedResult": "实验室检测污染物"
+      }
+    ],
+    "tools": [
+      "振动分析仪",
+      "红外热像仪",
+      "油样瓶"
+    ],
+    "spareParts": [
+      "待现场评估"
+    ],
+    "estimatedDowntime": "4-8 小时",
+    "safetyNotes": [
+      "穿戴 PPE",
+      "遵循锁定/标定程序",
+      "注意高空作业安全"
+    ],
+    "owner": "待分配",
+    "dueTime": "2026-12-21T01:56:01.510Z",
+    "aiDraftLabel": "AI 草稿，需人工确认"
+  },
+  {
+    "workOrderId": "WO-EVT-12",
+    "status": "draft",
+    "priority": "P2",
+    "turbineId": "WT-09",
+    "component": "偏航系统",
+    "symptom": "偏航偏差+符号一致性异常",
+    "evidenceSummary": "事件 EVT-12 包含 14 条原始报警，时间窗口 2026-01-06T12:00:00.000Z 至 2026-01-24T12:10:00.000Z。",
+    "inspectionSteps": [
+      {
+        "step": 1,
+        "action": "检查 SCADA 趋势",
+        "expectedResult": "确认异常模式持续"
+      },
+      {
+        "step": 2,
+        "action": "现场巡检",
+        "expectedResult": "目视检查部件状态"
+      },
+      {
+        "step": 3,
+        "action": "振动/温度测量",
+        "expectedResult": "定量评估异常程度"
+      },
+      {
+        "step": 4,
+        "action": "油样分析（如适用）",
+        "expectedResult": "实验室检测污染物"
+      }
+    ],
+    "tools": [
+      "振动分析仪",
+      "红外热像仪",
+      "油样瓶"
+    ],
+    "spareParts": [
+      "待现场评估"
+    ],
+    "estimatedDowntime": "4-8 小时",
+    "safetyNotes": [
+      "穿戴 PPE",
+      "遵循锁定/标定程序",
+      "注意高空作业安全"
+    ],
+    "owner": "待分配",
+    "dueTime": "2026-12-21T01:56:01.510Z",
+    "aiDraftLabel": "AI 草稿，需人工确认"
+  },
+  {
+    "workOrderId": "WO-WT02-DQ",
+    "status": "draft",
+    "priority": "P3",
+    "turbineId": "WT-02",
+    "component": "传感器",
+    "symptom": "风向传感器冻结（数据质量）",
+    "evidenceSummary": "事件 EVT-02 包含 24 条原始报警，传感器可能冻结。",
+    "inspectionSteps": [
+      {
+        "step": 1,
+        "action": "检查风向标",
+        "expectedResult": "确认是否冻结或卡住"
+      },
+      {
+        "step": 2,
+        "action": "清洁/除冰",
+        "expectedResult": "恢复传感器活动"
+      },
+      {
+        "step": 3,
+        "action": "校准",
+        "expectedResult": "验证读数准确性"
+      }
+    ],
+    "tools": [
+      "扳手",
+      "清洁剂",
+      "校准工具"
+    ],
+    "spareParts": [
+      "备用风向标（如需要）"
+    ],
+    "estimatedDowntime": "1-2 小时",
+    "safetyNotes": [
+      "穿戴 PPE",
+      "注意高空作业安全"
+    ],
+    "owner": "待分配",
+    "dueTime": "2026-12-28T01:56:01.510Z",
+    "aiDraftLabel": "AI 草稿，需人工确认"
+  }
+]

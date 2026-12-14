@@ -1,0 +1,36 @@
+{
+  "seed": 20261213,
+  "version": "1.0.0",
+  "counts": {
+    "turbines": 10,
+    "days": 30,
+    "interval_min": 10,
+    "intervals_per_turbine": 4320,
+    "total_timestamps": 43200,
+    "raw_alarms": 218,
+    "events": 14,
+    "confirmed_anomalies": 4
+  },
+  "turbines": [
+    "WT-01",
+    "WT-02",
+    "WT-03",
+    "WT-04",
+    "WT-05",
+    "WT-06",
+    "WT-07",
+    "WT-08",
+    "WT-09",
+    "WT-10"
+  ],
+  "timeRange": {
+    "start": "2026-01-01T00:00:00.000Z",
+    "end": "2026-01-30T23:50:00.000Z"
+  },
+  "files": {
+    "scada": "public/data/scada/{turbineId}.json",
+    "baselines": "public/data/baselines.json",
+    "calendar": "public/data/calendar.json",
+    "turbines": "public/data/turbines.json"
+  }
+}
