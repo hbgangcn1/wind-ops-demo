@@ -29,29 +29,57 @@
 
 ![数据与模型](docs/screenshots/data-model.png)
 
+## 前置要求
+
+- Bun 1.4.4 或更高版本。用 `bun --version` 检查；低于 1.4.4 先运行 `bun upgrade`，否则全新克隆下可能找不到 `vite` 命令。
+- Git。
+- 不需要单独安装 Node.js，构建、测试和开发服务器都由 Bun 驱动。
+
+如果 `bun run dev` 提示 `command not found: vite`，说明当前环境的 `bun install` 没有生成 `node_modules/.bin`。先运行 `bun install --force`；仍不行时用 `bun pm bin` 检查 bin 目录，或在默认 hoisted linker 的干净环境重新安装。
+
 ## 快速开始
 
-### 安装依赖
+### 1. 克隆仓库
+
+```bash
+git clone https://github.com/hbgangcn1/wind-ops-demo.git
+cd wind-ops-demo
+```
+
+### 2. 安装依赖
 
 ```bash
 bun install
 ```
 
-### 生成数据
+### 3. 生成数据
 
 ```bash
 bun run data:generate
 ```
 
-这会运行确定性生成器，产出 10 台风机、30 天、10 分钟粒度的合成 SCADA 数据，以及报警、事件、工单等派生数据。
+这会运行确定性生成器，产出 10 台风机、30 天、10 分钟粒度的合成 SCADA 数据，以及报警、事件、工单等派生数据。数据文件已经在 `public/data/` 中，这一步可以跳过。
 
-### 启动开发服务器
+### 4. 启动开发服务器
 
 ```bash
 bun run dev
 ```
 
 打开浏览器访问 http://localhost:5173
+
+## 5 分钟演示路径
+
+1. 打开 `/` 看全场总览。先看 218 条原始报警收敛到 14 个事件、4 个确认异常的漏斗，再看 WT-03、WT-07、WT-09 的优先队列，以及“今天不按设备故障处理”的排除项。
+2. 点 WT-03 进入单机诊断。依次看诊断结论、证据时间线、规则评估、鉴别诊断（每个候选都有支持证据和反驳与缺口）、解释草稿、什么情况下会改判、相似案例。解释草稿标注“AI 草稿，需人工确认”，页面运行时不调用真实模型。
+3. 点“生成工单建议”进入工单页。可以修改优先级和负责人，然后接受或驳回。驳回必须填写原因，空原因时确认按钮禁用；工单状态只保存在当前页面，刷新会重置，不派发、不落库。
+4. 打开 `/data-model` 看数据与模型说明：合成数据来源、固定种子、注入故障表、规则清单、健康度公式、局限性和真实试点清单。页面明确写出不报告准确率、精确率、召回率或 F1。
+
+可选：
+
+- 打开 `/?demo=1` 会显示三步演示引导，不自动前进，也不遮挡主按钮。
+- 直接打开深链：`/diagnosis/wt-03`、`/work-order/wo-03`、`/data-model`。
+- 移动端可以用 390 宽度查看，页面没有横向溢出。
 
 ## 测试
 
@@ -69,7 +97,21 @@ bun test
 bun run build
 ```
 
-构建产物在 `dist/` 目录。
+构建产物在 `dist/` 目录，同时生成 `dist/404.html` 供 SPA 深链使用。
+
+构建后本地预览：
+
+```bash
+bun run preview
+```
+
+打开 http://localhost:4173
+
+## 部署
+
+本仓库当前使用 `gh-pages` 分支的 legacy Pages 部署，线上地址是 https://hbgangcn1.github.io/wind-ops-demo/。`.github/workflows/deploy-pages.yml` 文件保留着，但当前账号的 GitHub Actions 被 billing 锁挡住，实际部署走分支，不走 Actions。
+
+完整步骤见 [docs/deploy.md](docs/deploy.md)，包括 `GITHUB_PAGES=true bun run build`、`dist/404.html`、Pages source 设置、分支部署和 Actions 备选路径。
 
 ## 架构概述
 
@@ -131,7 +173,7 @@ bun run build
 
 ## 大模型角色
 
-大模型仅解释证据、检索手册、起草工单文本，不单独定故障。故障假设由规则与证据给出，大模型只解释与起草。所有生成的文本标注"AI 草稿，需人工确认"。
+大模型仅解释证据、检索手册、起草工单文本，不单独定故障。故障假设由规则与证据给出，大模型只解释与起草。所有生成的文本标注“AI 草稿，需人工确认”。
 
 ## 许可证
 
