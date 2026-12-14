@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { GuidedPath } from '@/components/demo/GuidedPath'
+import { DemoSessionProvider, useDemoSession } from '@/state/demo-session'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
-export function AppShell() {
+function AppShellContent() {
+  const { active } = useDemoSession()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
 
@@ -25,7 +28,7 @@ export function AppShell() {
   }, [drawerOpen])
 
   return (
-    <div className="app-shell">
+    <div className={active ? "app-shell app-shell--demo" : "app-shell"}>
       <a className="skip-link" href="#main-content">跳至主要内容</a>
       <Sidebar />
 
@@ -51,6 +54,15 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <GuidedPath />
     </div>
+  )
+}
+
+export function AppShell() {
+  return (
+    <DemoSessionProvider>
+      <AppShellContent />
+    </DemoSessionProvider>
   )
 }

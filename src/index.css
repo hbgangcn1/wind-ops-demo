@@ -414,9 +414,113 @@
   display: none;
 }
 
+.app-shell--demo .app-main {
+  padding-bottom: var(--guided-path-clearance);
+}
+
+.guided-path {
+  position: fixed;
+  right: var(--space-24);
+  bottom: var(--space-16);
+  left: calc(var(--sidebar-width) + var(--space-24));
+  z-index: 40;
+  pointer-events: none;
+}
+
+.guided-path__sheet {
+  width: 100%;
+  padding: var(--space-16);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  pointer-events: auto;
+}
+
+.guided-path__layout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.guided-path__content {
+  min-width: 0;
+  flex: 1;
+}
+
+.guided-path__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guided-path__steps li {
+  min-width: 0;
+}
+
+.guided-path__step {
+  display: flex;
+  min-width: 0;
+  min-height: var(--space-32);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-13);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guided-path__step:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.guided-path__step[aria-current="step"] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.guided-path__description {
+  margin: var(--space-12) 0 0;
+  color: var(--secondary-foreground);
+  font-size: var(--font-size-13);
+  line-height: 1.5;
+}
+
+.guided-path__controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.guided-path__controls > * {
+  min-width: 0;
+}
+
+.guided-path__message {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: var(--secondary-foreground);
+  font-size: var(--font-size-13);
+}
+
 @media (max-width: 1024px) {
   .app-shell {
     grid-template-columns: var(--sidebar-rail-width) minmax(0, 1fr);
+  }
+
+  .guided-path {
+    left: calc(var(--sidebar-rail-width) + var(--space-24));
   }
 
   .sidebar--desktop {
@@ -453,6 +557,47 @@
 
   .app-main {
     padding: var(--space-24) var(--space-16) var(--space-32);
+  }
+
+  .app-shell--demo .app-main {
+    padding-bottom: var(--guided-path-clearance-mobile);
+  }
+
+  .guided-path {
+    right: var(--space-16);
+    bottom: var(--space-8);
+    left: var(--space-16);
+  }
+
+  .guided-path__sheet {
+    padding: var(--space-12);
+  }
+
+  .guided-path__layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-12);
+  }
+
+  .guided-path__content,
+  .guided-path__controls {
+    width: 100%;
+  }
+
+  .guided-path__step,
+  .guided-path__description {
+    font-size: var(--font-size-12);
+  }
+
+  .guided-path__controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .guided-path__controls > * {
+    width: 100%;
+    padding-right: var(--space-8);
+    padding-left: var(--space-8);
   }
 
   .topbar {
