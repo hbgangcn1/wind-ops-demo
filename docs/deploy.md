@@ -13,7 +13,7 @@
 
 ## 前置要求
 
-- Bun 1.4.4 或更高版本
+- Bun 1.4 或更高版本，已在 1.4.2 和 1.4.4 上验证
 - 对仓库有 `push` 权限
 - 已在 GitHub 仓库 Settings 中启用 Pages
 
@@ -120,6 +120,6 @@ GitHub Pages 对磁盘上不存在的路径返回真实 404。SPA 的 `/diagnosi
 - **深链空白**：确认 `dist/404.html` 存在，并且构建时设置了 `GITHUB_PAGES=true`。
 - **资源 404**：确认 `vite.config.ts` 的 base 是 `/wind-ops-demo/`，与仓库名一致。
 - **页面标题错误**：确认 `src/app/router.tsx` 的 basename 来自 `import.meta.env.BASE_URL`。
-- **`bun run build` 报 `command not found: vite`**：当前环境的 `bun install` 没有生成 `node_modules/.bin`。运行 `bun install --force`，用 `bun pm bin` 检查 bin 目录，或在默认 hoisted linker 的干净环境重新安装。
+- **`bun run build` 报 `command not found: vite`**：通常是本机 Bun 包缓存损坏，`bun pm ls` 显示 vite 已安装，但 `node_modules/vite` 是空目录。运行 `bun pm cache rm`，删除 `node_modules`，再 `bun install`。
 - **Actions 失败**：查看是否是 billing 锁；如果是，改用 gh-pages 分支。
 - **gh-pages 更新后没变化**：确认 Pages 的 Source 指向 `gh-pages` 分支，并查看 Pages 构建记录。
