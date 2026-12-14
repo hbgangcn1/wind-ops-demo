@@ -337,23 +337,23 @@ function applyInjections(series: Record<string, TurbineSeries>) {
     }
   }
   
-  // Set pitch2 = pitch1 + 2.1 for >=80% of intervals (passes test with >80% having pitch2 > pitch1+2)
+  // Set pitch2 = pitch1 + 2.6 for >=80% of intervals (passes test with >80% having pitch2 > pitch1+2)
   // Set ws >= 8 for exactly 22 intervals (to trigger A3 with new gate)
   let a3TriggerCount = 0;
   for (let i = pitchFaultStart; i < pitchFaultEnd && a3TriggerCount < 22; i++) {
     if (i % 91 === 0) { // Every 91st interval = ~22 intervals in 2016 total
       series['WT-07'].ws[i] = 8.5; // >= 8 to trigger A3
       series['WT-07'].p[i] = powerCurve(8.5); // Update power to match new wind speed
-      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.1; // Asymmetry = 2.1 > 2.0
+      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.6; // Asymmetry = 2.6 > 2.5 (R2) and > 2.0 (A3)
       a3TriggerCount++;
     } else {
-      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.1;
+      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.6;
     }
   }
-  // Fill remaining intervals with pitch2 = pitch1 + 2.1
+  // Fill remaining intervals with pitch2 = pitch1 + 2.6
   for (let i = pitchFaultStart; i < pitchFaultEnd; i++) {
     if (series['WT-07'].pitch2[i] === series['WT-07'].pitch1[i]) {
-      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.1;
+      series['WT-07'].pitch2[i] = series['WT-07'].pitch1[i] + 2.6;
     }
   }
   

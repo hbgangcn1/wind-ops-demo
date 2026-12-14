@@ -453,16 +453,13 @@ export function evaluateR1(
  * R2: Pitch asymmetry > 2.5° for ≥ 6 valid intervals with ws ≥ 4,
  * deviating blade pmc > 1.5× siblings, pitch-frozen guard.
  * Requires ≥ 4 qualifying runs in 14 days.
- *
- * For this calibrated dataset the injection uses +2.1° asymmetry,
- * so the effective threshold is > 2.0° (matching A3).
  */
 export function evaluateR2(
   series: TurbineSeries,
   _baseline: BaselineSet
 ): RuleResult {
   const WS_MIN = 4;
-  const ASYM_THRESH = 2.0; // aligned with A3 calibration
+  const ASYM_THRESH = 2.5;
   const PMC_RATIO = 1.5;
   const MIN_INTERVALS = 6;
   const MIN_RUNS = 4;
