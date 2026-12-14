@@ -38,20 +38,25 @@ function NotFoundPage() {
   )
 }
 
-const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <AppShell />,
-    children: [
-      { index: true, lazy: loadFleetOverviewPage },
-      { path: 'fleet', lazy: loadFleetOverviewPage },
-      { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
-      { path: 'work-order/:workOrderId', lazy: loadWorkOrderDraftPage },
-      { path: 'data-model', lazy: loadDataModelCardPage },
-      { path: '*', lazy: async () => ({ Component: NotFoundPage }) },
-    ],
-  },
-])
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <AppShell />,
+      children: [
+        { index: true, lazy: loadFleetOverviewPage },
+        { path: 'fleet', lazy: loadFleetOverviewPage },
+        { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
+        { path: 'work-order/:workOrderId', lazy: loadWorkOrderDraftPage },
+        { path: 'data-model', lazy: loadDataModelCardPage },
+        { path: '*', lazy: async () => ({ Component: NotFoundPage }) },
+      ],
+    },
+  ],
+  { basename },
+)
 
 export function AppRouter() {
   return <RouterProvider router={router} />
