@@ -31,11 +31,17 @@
 
 ## 前置要求
 
-- Bun 1.4.4 或更高版本。用 `bun --version` 检查；低于 1.4.4 先运行 `bun upgrade`，否则全新克隆下可能找不到 `vite` 命令。
+- Bun 1.2 或更高版本，已在 1.4.2 和 1.4.4 上验证。用 `bun --version` 检查。
 - Git。
 - 不需要单独安装 Node.js，构建、测试和开发服务器都由 Bun 驱动。
 
-如果 `bun run dev` 提示 `command not found: vite`，说明当前环境的 `bun install` 没有生成 `node_modules/.bin`。先运行 `bun install --force`；仍不行时用 `bun pm bin` 检查 bin 目录，或在默认 hoisted linker 的干净环境重新安装。
+如果 `bun run dev` 或 `bun run build` 提示 `command not found: vite`，通常是本机 Bun 包缓存损坏：`bun pm ls` 显示 vite 已安装，但 `node_modules/vite` 是空目录。运行以下命令清缓存后重装：
+
+```bash
+bun pm cache rm
+rm -rf node_modules
+bun install
+```
 
 ## 快速开始
 

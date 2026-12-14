@@ -28,6 +28,8 @@ import {
 // ---------------------------------------------------------------------------
 
 const DATA_DIR = join(process.cwd(), 'public', 'data');
+const DATA_END_MS = Date.parse('2026-01-30T23:50:00Z');
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function loadTurbineSeries(turbineId: string): TurbineSeries {
   const path = join(DATA_DIR, 'scada', `${turbineId}.json`);
@@ -87,7 +89,7 @@ function generateWorkOrders(events: EventRecord[]): WorkOrder[] {
       estimatedDowntime: '4-8 小时',
       safetyNotes: ['穿戴 PPE', '遵循锁定/标定程序', '注意高空作业安全'],
       owner: '待分配',
-      dueTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      dueTime: new Date(DATA_END_MS + 7 * DAY_MS).toISOString(),
       aiDraftLabel: 'AI 草稿，需人工确认',
     });
   }
@@ -113,7 +115,7 @@ function generateWorkOrders(events: EventRecord[]): WorkOrder[] {
       estimatedDowntime: '1-2 小时',
       safetyNotes: ['穿戴 PPE', '注意高空作业安全'],
       owner: '待分配',
-      dueTime: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+      dueTime: new Date(DATA_END_MS + 14 * DAY_MS).toISOString(),
       aiDraftLabel: 'AI 草稿，需人工确认',
     });
   }
