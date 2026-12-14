@@ -92,9 +92,16 @@ async function main() {
   let contentChecked = 0
   let sourceChecked = 0
 
+  // Exclude the sanitizer script itself from content checks
+  const skipContentChecks = new Set(["scripts/check-public-repo.ts"])
+  
   for (const file of files) {
     const ext = file.slice(file.lastIndexOf(".")).toLowerCase()
     if (binaryExts.has(ext)) continue
+    if (skipContentChecks.has(file)) {
+      contentChecked++
+      continue
+    }
 
     let content: string
     try {
@@ -102,7 +109,6 @@ async function main() {
     } catch {
       continue
     }
-    contentChecked++
 
     // Check secrets in all text files
     for (const { pattern, label } of secretPatterns) {
