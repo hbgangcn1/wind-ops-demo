@@ -3,6 +3,7 @@ import {
   validateAlarms,
   validateBaselines,
   validateCalendar,
+  validateDemoScript,
   validateEvents,
   validateFleetSummary,
   validateScadaSeries,
@@ -48,6 +49,12 @@ export function loadEvents(signal?: AbortSignal) {
 
 export function loadWorkOrders(signal?: AbortSignal) {
   return loadJson("work-orders.json", validateWorkOrders, signal)
+}
+
+export type DemoScript = ReturnType<typeof validateDemoScript>
+
+export function loadDemoScript(signal?: AbortSignal) {
+  return loadJson("demo-script.json", validateDemoScript, signal)
 }
 
 export async function loadFleetOverview(signal?: AbortSignal): Promise<FleetOverviewData> {

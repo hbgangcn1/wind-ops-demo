@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { createBrowserRouter, Link, RouterProvider, useParams } from 'react-router-dom'
+import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageHeader } from '@/components/layout/PageHeader'
 
@@ -22,21 +22,9 @@ async function loadTurbineDiagnosisPage() {
   return { Component: TurbineDiagnosisPage }
 }
 
-function WorkOrderPage() {
-  const { workOrderId } = useParams()
-  const workOrder = workOrderId?.toUpperCase() ?? '工单'
-
-  return (
-    <>
-      <PageHeader
-        title={`${workOrder} 工单建议`}
-        description="把诊断证据转化为可检查、可编辑、可由人决定的行动清单。"
-      />
-      <PlaceholderPanel title="工单工作区已就绪">
-        后续任务将在此接入检查步骤、工具备件与安全注意。所有修改仅保留在本地演示会话中。
-      </PlaceholderPanel>
-    </>
-  )
+async function loadWorkOrderDraftPage() {
+  const { WorkOrderDraftPage } = await import('@/pages/work-order/WorkOrderDraftPage')
+  return { Component: WorkOrderDraftPage }
 }
 
 function DataModelPage() {
@@ -77,7 +65,7 @@ const router = createBrowserRouter([
       { index: true, lazy: loadFleetOverviewPage },
       { path: 'fleet', lazy: loadFleetOverviewPage },
       { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
-      { path: 'work-order/:workOrderId', lazy: async () => ({ Component: WorkOrderPage }) },
+      { path: 'work-order/:workOrderId', lazy: loadWorkOrderDraftPage },
       { path: 'data-model', lazy: async () => ({ Component: DataModelPage }) },
       { path: '*', lazy: async () => ({ Component: NotFoundPage }) },
     ],

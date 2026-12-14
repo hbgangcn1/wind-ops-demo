@@ -1,0 +1,102 @@
+@media (max-width: 640px) {
+  .work-order-actions [data-slot="button"] {
+    flex: 1 1 auto;
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root,
+  .app-shell,
+  .app-shell__workspace,
+  .app-main {
+    min-height: 0;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  .skip-link,
+  .sidebar,
+  .topbar,
+  .mobile-drawer,
+  .work-order-actions,
+  .work-order-demo,
+  .work-order-dialog,
+  .work-order-page .page-header__actions,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .app-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .work-order-page {
+    display: block !important;
+    color: CanvasText !important;
+  }
+
+  .work-order-page > * {
+    margin-bottom: var(--space-24);
+  }
+
+  .work-order-page > .grid {
+    display: block !important;
+  }
+
+  .work-order-page > .grid > * {
+    margin-bottom: var(--space-24);
+  }
+
+  .work-order-page,
+  .work-order-page * {
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    text-shadow: none !important;
+  }
+
+  .work-order-page [data-slot="card"],
+  .work-order-page section,
+  .work-order-page aside,
+  .work-order-page li {
+    background: Canvas !important;
+  }
+
+  .work-order-page [data-slot="card"] {
+    overflow: visible;
+  }
+
+  .work-order-page input,
+  .work-order-page select,
+  .work-order-page textarea {
+    background: Canvas !important;
+  }
+
+  .work-order-page h1,
+  .work-order-page h2,
+  .work-order-page h3,
+  .work-order-page h4,
+  .work-order-page dt,
+  .work-order-page li,
+  .work-order-page [data-slot="card-header"] {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+}
