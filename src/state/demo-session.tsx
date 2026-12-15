@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
+import { useScenario } from "@/state/scenario"
 import { loadDemoScript } from "@/data/repository"
 import type { DemoScript } from "@/data/repository"
 
@@ -10,6 +11,8 @@ const requiredRoutes = ["/", "/diagnosis/wt-03", "/work-order/wo-03"] as const
 
 type DemoSessionContextValue = {
   active: boolean
+  /** ?demo=1 was requested but suppressed because a generated scenario is active. */
+  unavailable: boolean
   currentStep: number
   steps: GuidedDemoStep[]
   loading: boolean
@@ -44,14 +47,20 @@ function normalizeSteps(script: DemoScript): GuidedDemoStep[] {
 export function DemoSessionProvider({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
+  const { mode } = useScenario()
   const demoRequested = new URLSearchParams(search).get("demo") === "1"
+  // The guided script pins preset routes (/diagnosis/wt-03, /work-order/wo-03);
+  // in a generated scenario those can dead-end, so the demo never loads or
+  // renders there. AppShell shows a note linking to the lab instead.
+  const demoActive = demoRequested && mode === "preset"
+  const unavailable = demoRequested && !demoActive
   const [steps, setSteps] = useState<GuidedDemoStep[]>([])
   const [currentStep, setCurrentStep] = useState(() => stepForPath(pathname))
-  const [loading, setLoading] = useState(demoRequested)
+  const [loading, setLoading] = useState(demoActive)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!demoRequested) {
+    if (!demoActive) {
       setSteps([])
       setLoading(false)
       setError(null)
@@ -80,11 +89,11 @@ export function DemoSessionProvider({ children }: { children: ReactNode }) {
       active = false
       controller.abort()
     }
-  }, [demoRequested])
+  }, [demoActive])
 
   useEffect(() => {
-    if (demoRequested) setCurrentStep(stepForPath(pathname))
-  }, [demoRequested, pathname])
+    if (demoActive) setCurrentStep(stepForPath(pathname))
+  }, [demoActive, pathname])
 
   function selectStep(step: number) {
     if (steps.some((candidate) => candidate.step === step)) setCurrentStep(step)
@@ -98,14 +107,15 @@ export function DemoSessionProvider({ children }: { children: ReactNode }) {
   }
 
   const value = useMemo<DemoSessionContextValue>(() => ({
-    active: demoRequested,
+    active: demoActive,
+    unavailable,
     currentStep,
     steps,
     loading,
     error,
     selectStep,
     skip,
-  }), [currentStep, demoRequested, error, loading, pathname, search, steps])
+  }), [currentStep, demoActive, unavailable, error, loading, pathname, search, steps])
 
   return <DemoSessionContext.Provider value={value}>{children}</DemoSessionContext.Provider>
 }

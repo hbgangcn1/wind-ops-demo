@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Info } from 'lucide-react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Info, TriangleAlert } from 'lucide-react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { GuidedPath } from '@/components/demo/GuidedPath'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { DemoSessionProvider, useDemoSession } from '@/state/demo-session'
@@ -22,8 +22,28 @@ function ScenarioNotice({ message }: { message: string }) {
   )
 }
 
+function DemoGatedNotice() {
+  return (
+    <aside
+      className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/5 p-4"
+      role="status"
+      aria-live="polite"
+      data-testid="demo-gated-notice"
+    >
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      <p className="m-0 text-sm leading-6 text-secondary-foreground">
+        引导演示已停用：演示路径固定绑定预置场景（/、/diagnosis/wt-03、/work-order/wo-03），当前正在查看自定义场景。可前往
+        <Link to="/scenario-lab" className="mx-1 text-primary underline-offset-4 hover:underline">
+          场景实验
+        </Link>
+        查看当前场景，或先恢复预置再进入演示。
+      </p>
+    </aside>
+  )
+}
+
 function AppShellContent() {
-  const { active } = useDemoSession()
+  const { active, unavailable } = useDemoSession()
   const { notice, scenarioId } = useScenario()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
@@ -68,6 +88,7 @@ function AppShellContent() {
 
         <main id="main-content" className="app-main" tabIndex={-1}>
           {notice ? <ScenarioNotice message={notice} /> : null}
+          {unavailable ? <DemoGatedNotice /> : null}
           {/* Keyed by scenarioId: a scenario switch remounts the routed pages,
               resetting page-local work-order edits and false-positive flags. */}
           <Outlet key={scenarioId} />
