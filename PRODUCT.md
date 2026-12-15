@@ -32,12 +32,14 @@ It is 2 AM and the alarm list is flooding. One operator, ten turbines, 10-minute
 
 ## Capabilities and Constraints
 
-Four pages: fleet overview, turbine diagnosis, work order draft, and data and model card.
+Four operational pages — fleet overview, turbine diagnosis, work order draft, and data and model card — plus a demo-only scenario lab (场景实验) that generates a custom synthetic scenario entirely in the browser. The lab is for demos and evaluation: it does not read real SCADA, and the four operational pages stay credible in every mode.
 
-- Data is static JSON, generated at build time and read through a typed repository.
-- All explanation and work order prose is pre-generated and labelled as an AI draft that needs human confirmation. No model API runs at runtime.
-- Rules and evidence form the fault hypothesis. The language model only explains evidence, retrieves references, and drafts text.
-- No backend, no login, no live stream, no alarm push, no persistence. Work order edits stay in the session and reset on refresh.
+- The shipped preset is static JSON, generated at build time and read through a typed repository. A custom scenario replaces the preset in memory only; the shipped files never change.
+- No server-side persistence of anything. Only the synthetic scenario config is stored locally (localStorage key `windops.scenario.v1`) and shared through a `?scenario=` link; work order edits, decisions, and feedback stay in the page and reset on refresh.
+- Preset explanation and work order prose is pre-generated and labelled `AI 草稿，需人工确认`. Prose in a custom scenario is computed from rule templates and labelled `规则模板生成，需人工确认`. No model API runs at runtime in either mode.
+- Rules and evidence form the fault hypothesis. The language model only explains evidence, retrieves references, and drafts text — offline, in the pre-generated preset prose.
+- The O&M manager reads a custom scenario's queue and lost-energy figures as labelled synthetic estimates, never as a real overnight shift; the field technician receives work orders that state their rule-template provenance and a due time relative to the scenario's end date, not a real shift.
+- No backend, no database, no login, no live stream, no alarm push.
 - No real data of any kind. No accuracy claim, no percentage, no case study, no claim of production use.
 
 ## Brand Commitments

@@ -161,7 +161,7 @@ The interface is built for one person at a desk at 2 AM, so it reads like an ins
 
 Density is deliberate. The workhorse prose size is 13px, numerals are tabular, and the 12px label step carries the metadata that keeps a conclusion auditable. Severity never travels alone: every status chip pairs a hue with an icon and a word.
 
-This document describes the code as built, token for token. The app is a synthetic demo. Every SCADA series, alarm, event, and work order comes from a deterministic generator with a fixed seed, and the interface says so on every page. It is not a real SCADA system, it reads no real turbine, and it controls nothing.
+This document describes the code as built, token for token. The app is a synthetic demo. Every SCADA series, alarm, event, and work order comes from a deterministic generator — the shipped preset with its fixed seed, or a custom scenario generated in the browser from a visitor-supplied seed on the 场景实验 page — and the interface says so on every page. It is not a real SCADA system, it reads no real turbine, and it controls nothing.
 
 **Key Characteristics:**
 
@@ -170,7 +170,7 @@ This document describes the code as built, token for token. The app is a synthet
 - Flat surfaces, one-pixel rules, shadows only on layers that float
 - Status, severity, and data quality always pair color with an icon and a word
 - Motion limited to short state transitions, charts never animate
-- Synthetic data and AI-drafted text labelled where they appear
+- Synthetic data and drafted text labelled where they appear
 
 ## Colors
 
@@ -307,6 +307,8 @@ Borders are one pixel everywhere. Emphasis changes the border color, never the b
 - **Status chips:** one-pixel border at 40% of the tone, 10% tone fill, tone-colored text, 8px radius, 12px semibold text, and a leading icon.
 - **Tones:** success (green), danger (red), warning (amber), info (blue), and neutral (border plus secondary fill).
 - **AI-draft chip:** amber border at 40%, amber fill at 5%, amber text, and a document icon.
+- **Rule-template chip:** the same amber treatment carries `规则模板生成，需人工确认` on prose computed for a custom scenario — the two chip texts share one tone, and no new accent exists.
+- **Mode banner:** the scenario lab pairs its hue with an icon and a word — signal blue with an info icon for 预置场景, amber with a warning icon for 自定义场景.
 - **Synthetic-data badge:** accent border on the accent fill, accent text, 12px semibold.
 
 ### Cards and panels
@@ -326,9 +328,10 @@ Borders are one pixel everywhere. Emphasis changes the border color, never the b
 ### Navigation
 
 - **Sidebar links:** 6px radius, 40px minimum height, 12px icon gap, 8px and 12px padding, 14px muted text. Hover fills with secondary and brightens the text; the current page fills with accent, takes a border, and turns the text and icon green at weight 600.
-- **Top bar:** sticky, 64px minimum height, shift date at 14px semibold, shift label at 12px muted, and the synthetic-data badge on the right.
+- **Sidebar destinations:** five links — 全场总览, 单机诊断, 工单建议, 数据与模型, and the demo-only 场景实验 (flask icon). In preset mode 单机诊断 and 工单建议 keep their fixed preset targets; in a custom scenario they follow the active scenario's first confirmed turbine and first work order, falling back to the lab when the scenario has neither.
+- **Top bar:** sticky, 64px minimum height, shift date at 14px semibold, shift label at 12px muted, and the synthetic-data badge on the right. The date shows the preset demo date in preset mode and the scenario's end date in a custom scenario; a mode badge beside it links to the lab — neutral `预置场景` on the preset, amber `自定义场景` with a warning icon in a custom scenario, with a ghost `恢复预置` action appearing next to it.
 - **Mobile:** a 32px square menu button toggles a top sheet that holds the same navigation.
-- **Guided path:** a fixed bottom sheet with three step links, a live description, and previous, next, and skip controls. The current step takes an accent border and accent text.
+- **Guided path:** a fixed bottom sheet with three step links, a live description, and previous, next, and skip controls. The current step takes an accent border and accent text. The guided demo is pinned to preset routes; in a custom scenario it is gated off and an amber notice links to 场景实验 instead.
 
 ### Signature component: the convergence funnel
 
@@ -351,7 +354,7 @@ Dialogs use the popover surface, an 8px radius, 16px padding, and a maximum widt
 - **Do** use the seven-step type scale, with 13px as the prose default and 12px for labels.
 - **Do** keep numerals tabular and put units in 12px muted text beside the value.
 - **Do** render loading, empty, and error states inside the same card structure as the ready state.
-- **Do** label synthetic data and AI-drafted text where they appear.
+- **Do** label synthetic data and drafted text where they appear.
 
 ### Don't:
 
@@ -416,8 +419,9 @@ Charts are ECharts, themed at runtime by reading the CSS tokens from the chart c
 
 ## Synthetic Data
 
-- **Synthetic demo, not real SCADA:** every SCADA series, alarm, event, and work order comes from a deterministic generator with a fixed seed. Nothing is read from a real turbine, a real farm, or a production system.
+- **Synthetic demo, not real SCADA:** every SCADA series, alarm, event, and work order comes from a deterministic generator — the shipped preset with its fixed seed, or a custom scenario generated in the browser on the 场景实验 page. Nothing is read from a real turbine, a real farm, or a production system.
 - **Always labelled:** the synthetic-data badge sits in the top bar on every route, with an accent border on the accent fill at 12px semibold, and the data card repeats it in its section header.
-- **AI-drafted text:** the amber chip reads `AI 草稿，需人工确认` wherever generated prose appears, and the explanation card states that the page makes no model call at runtime.
+- **Drafted text labelled:** preset prose carries the amber chip `AI 草稿，需人工确认` and the explanation card states that the page makes no model call at runtime; prose computed for a custom scenario carries `规则模板生成，需人工确认`, and the lab states its copy comes from rule templates — not AI, not real data.
+- **Scenario config only:** a custom scenario persists only its synthetic config — the localStorage key `windops.scenario.v1` and a `?scenario=` share link capped at 4096 characters — never work-order edits, decisions, or feedback. `恢复预置` clears both and returns to the shipped preset.
 - **Local decisions:** the work-order page carries a persistent notice that state is local, resets on refresh, is never dispatched, and is never persisted.
 - **No performance claims:** no accuracy, precision, recall, or F1 figure appears anywhere in the interface.

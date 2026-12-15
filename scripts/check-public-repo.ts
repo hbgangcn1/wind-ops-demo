@@ -25,7 +25,10 @@ const FORBIDDEN_CONTENT_PATTERNS = [
   { pattern: /C:\\\\Users\\\\hbgan/i, label: "Windows personal path (C:\\Users\\hbgan)" },
   { pattern: /C:\/Users\/hbgan/i, label: "Windows personal path (C:/Users/hbgan)" },
   { pattern: /[a-zA-Z0-9._%+-]+@(qq|163|126|sina|sohu)\.com/i, label: "Personal email (qq/163/126/sina/sohu)" },
-  { pattern: /1[3-9]\d{9}/, label: "Chinese mobile phone number" },
+  // Digit boundaries: a real phone number is a standalone 11-digit run.
+  // Without them, any longer digit sequence (e.g. the golden-ratio constant
+  // 0.6180339887498949, which contains 18033988749) would false-positive.
+  { pattern: /(?<!\d)1[3-9]\d{9}(?!\d)/, label: "Chinese mobile phone number" },
 ]
 
 // Job-strategy and company research material keywords (file-level check)

@@ -14,7 +14,7 @@ The operator sees 218 raw alarms become 14 events and 4 confirmed anomalies, ins
 
 ## FIRST VIEWPORT
 
-A left rail holds the four destination links. A top bar carries the shift context and the synthetic-data label. The KPI strip establishes the shift totals before the priority queue presents three rows, led by WT-03, WT-07, and WT-09, each with a reason and lost-energy context. The primary action is `查看 WT-03 证据链` beside the leading queue item.
+A left rail holds the five destination links. A top bar carries the shift context and the synthetic-data label. The KPI strip establishes the shift totals before the priority queue presents three rows, led by WT-03, WT-07, and WT-09, each with a reason and lost-energy context. The primary action is `查看 WT-03 证据链` beside the leading queue item.
 
 The convergence funnel reads 218 -> 14 -> 8 -> 4 and acts as a queue filter, making the reduction itself the signature interaction. A farm grid of ten schematic cards gives the whole-farm read without implying geography. A data-quality banner separates the frozen vane, communication gap, grid constraint, and planned maintenance from confirmed equipment anomalies.
 
@@ -51,7 +51,7 @@ unreviewed and undocumented is unfinished; this build ends with the finish revie
 
 **Primary action:** `生成工单建议` opens the matching work-order draft, with WT-03 leading to `/work-order/wo-03`. `标记为误报` records a local decision and confirms it with a toast.
 
-**Proof:** Signal views compare observations with baselines across the event window. The evidence timeline names metric, baseline, observed value, deviation, and method. Rule evaluation shows exact predicates and pass/fail results. Two or three candidates carry supporting and contradicting evidence with qualitative strength. At least two falsifiers sit beside the pre-generated explanation, its citations, and the `AI 草稿，需人工确认` label.
+**Proof:** Signal views compare observations with baselines across the event window. The evidence timeline names metric, baseline, observed value, deviation, and method. Rule evaluation shows exact predicates and pass/fail results. Two or three candidates carry supporting and contradicting evidence with qualitative strength. At least two falsifiers sit beside the explanation, its citations, and the honesty label — `AI 草稿，需人工确认` on the preset, `规则模板生成，需人工确认` in a custom scenario.
 
 **Constraints:** Rules and evidence form the fault hypothesis; generated prose only explains and drafts. WT-09 remains `偏航性能偏差`, with the vane-mount versus encoder-offset ambiguity explicit. WT-02 is a data-quality case, WT-06 makes no inference from missing data, and WT-08 is a grid constraint. No accuracy claim or unsupported mechanism claim is allowed.
 
@@ -65,7 +65,7 @@ unreviewed and undocumented is unfinished; this build ends with the finish revie
 
 **Primary action:** `接受建议` marks the draft accepted in the local session. `保存修改` keeps edits locally, `驳回` requires a reason, and `打印` opens the print layout.
 
-**Proof:** The draft names priority, turbine, component, symptom, evidence summary, four inspection steps with expected results, tools, spare parts, estimated downtime, safety notes, owner, and due time. Evidence remains linked to the diagnosis. Generated text carries `AI 草稿，需人工确认`, and feedback records `对/部分对/不对` locally.
+**Proof:** The draft names priority, turbine, component, symptom, evidence summary, four inspection steps with expected results, tools, spare parts, estimated downtime, safety notes, owner, and due time. Evidence remains linked to the diagnosis. Draft text carries its honesty label — `AI 草稿，需人工确认` on the preset, `规则模板生成，需人工确认` in a custom scenario — and feedback records `对/部分对/不对` locally.
 
 **Constraints:** The top-level notice always states `本地演示状态，刷新重置；不派发、不落库`. Refresh restores the original draft. Rejection cannot complete without a reason. No backend, real assignment, dispatch, persistence, or production action is implied. Printing removes application navigation without removing the operational content.
 
@@ -84,3 +84,17 @@ unreviewed and undocumented is unfinished; this build ends with the finish revie
 **Constraints:** The synthetic label stays visible and the page explicitly makes no accuracy claim. Limitations sit beside capabilities, including the lack of fast dynamics, vibration spectra, blade inspection, control actions, and real fault labels. Long tables need keyboard access, readable labels, and a contained narrow-screen treatment rather than document overflow.
 
 **States:** Loading preserves section order; ready exposes every catalog and assumption; an empty table says that no entries exist instead of rendering a blank region; an unavailable or invalid data card produces an inline error with retry; anchored sections have visible keyboard focus; long content remains navigable at desktop and mobile widths.
+
+## PAGE BRIEF: SCENARIO LAB
+
+**Audience:** The founder or evaluator testing whether the pipeline responds to data it has never seen, without a CLI or a local checkout; the demo owner presenting live; the O&M manager double-checking that generated numbers still read as synthetic.
+
+**Job:** Generate a deterministic synthetic fault scenario — random or hand-configured — apply it to the four operational pages in one click, then share it as a link or return to the shipped preset. Everything runs in the browser.
+
+**Primary action:** `生成并应用` validates the config, regenerates the dataset in the browser, and swaps the four pages only on success. `恢复预置` clears the stored config and returns to the shipped preset. `复制场景链接` copies the `?scenario=` share link, which carries only the scenario config.
+
+**Proof:** The mode banner names the active mode and seed (`预置场景` with the fixed seed, `自定义场景` with the scenario seed). The seed field with `随机种子`, injection rows with archetype, turbine, start and end day/hour, and per-archetype magnitude inside published bands; `添加故障` adds a row, `随机生成` fills a full valid config from a fresh seed. The result summary shows the convergence funnel, work-order count, scenario seed, generation duration, scenario id, and the intended-vs-actual diagnostics table with its closed reason vocabulary. Every control is reachable on a 390px viewport without horizontal overflow.
+
+**Constraints:** No CSV or SCADA upload, no backend, no rule-threshold editing; the fleet stays fixed at 10 turbines × 30 days × 10-minute sampling. Invalid input produces inline field-level errors and the active dataset is untouched — never a half-applied scenario. All generated copy is labelled `规则模板生成，需人工确认`; generated figures read as synthetic estimates, and no page presents a custom scenario as the preset overnight shift.
+
+**States:** Preset and custom mode banners; a visible generating state on apply; invalid configs keep the previous scenario with field errors; an empty injection list explains and offers `添加故障` or `随机生成`; zero-confirmed scenarios show honest zeros with a safe demo path; a corrupt or over-long `?scenario=` token falls back to the preset with a visible notice.
