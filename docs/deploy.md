@@ -97,6 +97,7 @@ git push origin gh-pages
 - https://hbgangcn1.github.io/wind-ops-demo/diagnosis/wt-03
 - https://hbgangcn1.github.io/wind-ops-demo/work-order/wo-03
 - https://hbgangcn1.github.io/wind-ops-demo/data-model
+- https://hbgangcn1.github.io/wind-ops-demo/scenario-lab
 
 深链在 HTTP 层可能返回 404，但响应体是 `404.html` 的 SPA shell，浏览器加载 JS 后应渲染对应页面标题。
 
