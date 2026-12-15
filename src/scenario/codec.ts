@@ -44,7 +44,7 @@ export type ScenarioDecodeResult =
 // ---------------------------------------------------------------------------
 
 /** Deterministic JSON: object keys sorted, no whitespace, arrays in order. */
-function canonicalJson(value: unknown): string {
+export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== 'object') {
     return JSON.stringify(value) ?? 'null';
   }

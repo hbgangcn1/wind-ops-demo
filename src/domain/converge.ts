@@ -98,15 +98,47 @@ interface ClassifiedEvent {
 }
 
 /**
+ * Pipeline behavior mode. `'legacy'` (the default) reproduces the shipped
+ * preset `events.json` byte-for-byte: old ≥6-interval R1 summary copy and no
+ * run ownership (kept only for preset compatibility). `'generated'` is the
+ * corrected generated-scenario contract: the corrected R1 predicate (≥12
+ * consecutive intervals against the per-turbine baseline mean) and strictly
+ * partitioned alarm-run ownership — every alarm run (and therefore every raw
+ * alarm) is referenced by exactly one event. Every other rule keeps the same
+ * copy in both modes.
+ */
+export type SummaryMode = 'legacy' | 'generated';
+
+/**
  * Converge all alarm runs into classified events.
+ *
+ * `summaryMode: 'generated'` partitions run ownership: rules claim runs in
+ * classification order (MN1, XC1, DQ2, DQ1, R1, R2, R3, R4, BEN1) and a run
+ * already claimed by an earlier event can never be attached to a later one;
+ * each rule only claims runs overlapping its detected evidence intervals, and
+ * BEN1 takes only what remains. `'legacy'` keeps the shipped preset behavior
+ * byte-identical (including its historical double-claims).
  */
 export function classifyEvents(
   runs: AlarmRun[],
   allSeries: TurbineSeries[],
   baselines: BaselineSet[],
-  calendar: CalendarEntry[]
+  calendar: CalendarEntry[],
+  summaryMode: SummaryMode = 'legacy'
 ): ClassifiedEvent[] {
   const events: ClassifiedEvent[] = [];
+  const partitioned = summaryMode === 'generated';
+  // Run ownership: in generated mode each run belongs to exactly one event
+  // (the earliest rule that matches it); in legacy mode the set only feeds
+  // the BEN1 remainder and matches the old `classifiedRuns` semantics.
+  const claimedRuns = new Set<AlarmRun>();
+  const claim = (candidates: AlarmRun[]): AlarmRun[] => {
+    const picked = partitioned
+      ? candidates.filter((run) => !claimedRuns.has(run))
+      : candidates;
+    for (const run of picked) claimedRuns.add(run);
+    return picked;
+  };
   const seriesByTurbine = new Map(allSeries.map((s) => [s.turbineId, s]));
   const baselinesByTurbine = new Map(baselines.map((b) => [b.turbineId, b]));
 
@@ -131,7 +163,7 @@ export function classifyEvents(
 
     // MN1: if calendar maintenance exists, all A8 runs → MN1
     if (maintWindows.length > 0) {
-      const a8Runs = turbineRuns.filter((r) => r.alarmType === 'A8');
+      const a8Runs = claim(turbineRuns.filter((r) => r.alarmType === 'A8'));
       if (a8Runs.length > 0) {
         const allIndices = a8Runs.flatMap((r) => r.alarmIndices);
         events.push({
@@ -149,11 +181,13 @@ export function classifyEvents(
     for (const cw of curtailWindows) {
       const cwStart = series.t.findIndex((t) => t >= cw.startTime);
       const cwEnd = series.t.findIndex((t) => t > cw.endTime) - 1;
-      const a5Runs = turbineRuns.filter(
-        (r) =>
-          r.alarmType === 'A5' &&
-          r.startInterval <= cwEnd &&
-          r.endInterval >= cwStart
+      const a5Runs = claim(
+        turbineRuns.filter(
+          (r) =>
+            r.alarmType === 'A5' &&
+            r.startInterval <= cwEnd &&
+            r.endInterval >= cwStart
+        )
       );
       if (a5Runs.length > 0) {
         const allIndices = a5Runs.flatMap((r) => r.alarmIndices);
@@ -172,11 +206,13 @@ export function classifyEvents(
     const commGaps = findCommGaps(series, 6);
     if (commGaps.length > 0) {
       const a6Runs = turbineRuns.filter((r) => r.alarmType === 'A6');
-      const dq2Runs = a6Runs.filter(
-        (r) =>
-          commGaps.some(
-            (g) => r.startInterval <= g.end && r.endInterval >= g.start
-          )
+      const dq2Runs = claim(
+        a6Runs.filter(
+          (r) =>
+            commGaps.some(
+              (g) => r.startInterval <= g.end && r.endInterval >= g.start
+            )
+        )
       );
       if (dq2Runs.length > 0) {
         const allIndices = dq2Runs.flatMap((r) => r.alarmIndices);
@@ -195,11 +231,13 @@ export function classifyEvents(
     const frozenVane = detectFrozenVane(series);
     if (frozenVane.length > 0) {
       const a4Runs = turbineRuns.filter((r) => r.alarmType === 'A4');
-      const dq1Runs = a4Runs.filter(
-        (r) =>
-          frozenVane.some(
-            (fv) => r.startInterval <= fv.end && r.endInterval >= fv.start
-          )
+      const dq1Runs = claim(
+        a4Runs.filter(
+          (r) =>
+            frozenVane.some(
+              (fv) => r.startInterval <= fv.end && r.endInterval >= fv.start
+            )
+        )
       );
       if (dq1Runs.length > 0) {
         const allIndices = dq1Runs.flatMap((r) => r.alarmIndices);
@@ -218,12 +256,14 @@ export function classifyEvents(
     if (baseline) {
       const r1Result = evaluateR1(series, baseline, allSeries);
       if (r1Result.triggered) {
-        const r1Runs = turbineRuns.filter(
-          (r) =>
-            (r.alarmType === 'A1' || r.alarmType === 'A7') &&
-            r1Result.intervals.some(
-              (i) => i >= r.startInterval && i <= r.endInterval
-            )
+        const r1Runs = claim(
+          turbineRuns.filter(
+            (r) =>
+              (r.alarmType === 'A1' || r.alarmType === 'A7') &&
+              r1Result.intervals.some(
+                (i) => i >= r.startInterval && i <= r.endInterval
+              )
+          )
         );
         if (r1Runs.length > 0) {
           const allIndices = r1Runs.flatMap((r) => r.alarmIndices);
@@ -243,12 +283,14 @@ export function classifyEvents(
     if (baseline) {
       const r2Result = evaluateR2(series, baseline);
       if (r2Result.triggered) {
-        const r2Runs = turbineRuns.filter(
-          (r) =>
-            r.alarmType === 'A3' &&
-            r2Result.intervals.some(
-              (i) => i >= r.startInterval && i <= r.endInterval
-            )
+        const r2Runs = claim(
+          turbineRuns.filter(
+            (r) =>
+              r.alarmType === 'A3' &&
+              r2Result.intervals.some(
+                (i) => i >= r.startInterval && i <= r.endInterval
+              )
+          )
         );
         if (r2Runs.length > 0) {
           const allIndices = r2Runs.flatMap((r) => r.alarmIndices);
@@ -268,8 +310,19 @@ export function classifyEvents(
     if (baseline) {
       const r3Result = evaluateR3(series, baseline);
       if (r3Result.triggered) {
-        // Merge all A4 runs for this turbine into one R3 event
-        const r3Runs = turbineRuns.filter((r) => r.alarmType === 'A4');
+        // Merge the qualifying A4 runs into one R3 event. Generated mode only
+        // claims A4 runs overlapping the detected evidence intervals (legacy
+        // kept the old all-A4 behavior so preset output stays byte-identical).
+        const r3Runs = claim(
+          turbineRuns.filter(
+            (r) =>
+              r.alarmType === 'A4' &&
+              (!partitioned ||
+                r3Result.intervals.some(
+                  (i) => i >= r.startInterval && i <= r.endInterval
+                ))
+          )
+        );
         if (r3Runs.length > 0) {
           const allIndices = r3Runs.flatMap((r) => r.alarmIndices);
           events.push({
@@ -288,12 +341,14 @@ export function classifyEvents(
     if (baseline) {
       const r4Result = evaluateR4(series, baseline);
       if (r4Result.triggered) {
-        const r4Runs = turbineRuns.filter(
-          (r) =>
-            r.alarmType === 'A5' &&
-            r4Result.intervals.some(
-              (i) => i >= r.startInterval && i <= r.endInterval
-            )
+        const r4Runs = claim(
+          turbineRuns.filter(
+            (r) =>
+              r.alarmType === 'A5' &&
+              r4Result.intervals.some(
+                (i) => i >= r.startInterval && i <= r.endInterval
+              )
+          )
         );
         if (r4Runs.length > 0) {
           const allIndices = r4Runs.flatMap((r) => r.alarmIndices);
@@ -309,10 +364,9 @@ export function classifyEvents(
       }
     }
 
-    // BEN1: remaining alarm runs → dismissed_benign
+    // BEN1: remaining (unclaimed) alarm runs → dismissed_benign
     // Group by (turbineId, alarmType) and merge regardless of gap
-    const classifiedRuns = new Set(events.flatMap((e) => e.alarmRuns));
-    const remainingRuns = turbineRuns.filter((r) => !classifiedRuns.has(r));
+    const remainingRuns = turbineRuns.filter((r) => !claimedRuns.has(r));
     const ben1Groups = new Map<string, AlarmRun[]>();
     for (const run of remainingRuns) {
       if (!ben1Groups.has(run.alarmType)) ben1Groups.set(run.alarmType, []);
@@ -345,11 +399,14 @@ export interface ConvergenceResult {
 
 /**
  * Full convergence pipeline: emit alarms → merge → classify → generate artifacts.
+ * `summaryMode` governs rule-summary copy AND alarm-run ownership (see
+ * {@link SummaryMode}); alarm ids and classification inputs are unaffected.
  */
 export function convergeAll(
   allSeries: TurbineSeries[],
   baselines: BaselineSet[],
-  calendar: CalendarEntry[]
+  calendar: CalendarEntry[],
+  summaryMode: SummaryMode = 'legacy'
 ): ConvergenceResult {
   // 1. Emit raw alarms
   const allEmissions: RawEmission[] = [];
@@ -374,7 +431,7 @@ export function convergeAll(
   const runs = mergeAlarmRuns(allEmissions);
 
   // 4. Classify into events
-  const classified = classifyEvents(runs, allSeries, baselines, calendar);
+  const classified = classifyEvents(runs, allSeries, baselines, calendar, summaryMode);
 
   // 5. Convert to EventRecord
   const events: EventRecord[] = classified.map((ce, idx) => {
@@ -400,7 +457,7 @@ export function convergeAll(
       evidence: uniqueAlarmIds, // Use the same alarm IDs as evidence
       work_order_id: null, // Will be set later after work orders are generated
       rule_id: ce.ruleId || 'unknown',
-      rule_summary: getRuleSummary(ce.ruleId || 'unknown'),
+      rule_summary: getRuleSummary(ce.ruleId || 'unknown', summaryMode),
       description: generateEventDescription(ce),
     };
   });
@@ -423,17 +480,23 @@ function generateEventDescription(ce: ClassifiedEvent): string {
   return ruleDescriptions[ce.ruleId ?? ''] ?? '未分类事件';
 }
 
-function getRuleSummary(ruleId: string): string {
-  const summaries: Record<string, string> = {
-    MN1: '计划维护窗口',
-    XC1: '电网限功率',
-    DQ1: '风向传感器冻结 ≥3 小时',
-    DQ2: '通信中断 ≥6 个连续间隔',
-    R1: '齿轮箱油温残差 > +8°C 持续 ≥6 个间隔',
-    R2: '变桨角不对称 >2.5° 持续 ≥6 个间隔，电机电流异常',
-    R3: '偏航偏差 >10°，符号一致性 ≥80%，≥3 次运行',
-    R4: 'Region 2 功率残差 < -10% 持续 ≥12 个间隔',
-    BEN1: '短暂波动，无规则触发',
-  };
-  return summaries[ruleId] ?? '未知规则';
+const RULE_SUMMARIES: Record<string, string> = {
+  MN1: '计划维护窗口',
+  XC1: '电网限功率',
+  DQ1: '风向传感器冻结 ≥3 小时',
+  DQ2: '通信中断 ≥6 个连续间隔',
+  R1: '齿轮箱油温残差 > +8°C 持续 ≥6 个间隔',
+  R2: '变桨角不对称 >2.5° 持续 ≥6 个间隔，电机电流异常',
+  R3: '偏航偏差 >10°，符号一致性 ≥80%，≥3 次运行',
+  R4: 'Region 2 功率残差 < -10% 持续 ≥12 个间隔',
+  BEN1: '短暂波动，无规则触发',
+};
+
+/** Corrected R1 predicate (GAP-9): ≥12 intervals against the baseline mean. */
+const GENERATED_R1_SUMMARY = '齿轮箱油温残差 − 基线拟合均值 > +8°C 持续 ≥12 个间隔';
+
+/** Rule summary copy per rule and {@link SummaryMode} (shared with UI consumers). */
+export function getRuleSummary(ruleId: string, summaryMode: SummaryMode = 'legacy'): string {
+  if (ruleId === 'R1' && summaryMode === 'generated') return GENERATED_R1_SUMMARY;
+  return RULE_SUMMARIES[ruleId] ?? '未知规则';
 }
