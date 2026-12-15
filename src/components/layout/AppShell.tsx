@@ -1,13 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
+import { Info } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { GuidedPath } from '@/components/demo/GuidedPath'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { DemoSessionProvider, useDemoSession } from '@/state/demo-session'
+import { ScenarioProvider, useScenario } from '@/state/scenario'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
+function ScenarioNotice({ message }: { message: string }) {
+  return (
+    <aside
+      className="flex items-start gap-3 rounded-lg border border-info/40 bg-info/5 p-4"
+      role="status"
+      aria-live="polite"
+      data-testid="scenario-notice"
+    >
+      <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
+      <p className="m-0 text-sm leading-6 text-secondary-foreground">{message}</p>
+    </aside>
+  )
+}
+
 function AppShellContent() {
   const { active } = useDemoSession()
+  const { notice, scenarioId } = useScenario()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
   const previousPathname = useRef(pathname)
@@ -50,7 +67,10 @@ function AppShellContent() {
         </Sheet>
 
         <main id="main-content" className="app-main" tabIndex={-1}>
-          <Outlet />
+          {notice ? <ScenarioNotice message={notice} /> : null}
+          {/* Keyed by scenarioId: a scenario switch remounts the routed pages,
+              resetting page-local work-order edits and false-positive flags. */}
+          <Outlet key={scenarioId} />
         </main>
       </div>
       <GuidedPath />
@@ -60,8 +80,10 @@ function AppShellContent() {
 
 export function AppShell() {
   return (
-    <DemoSessionProvider>
-      <AppShellContent />
-    </DemoSessionProvider>
+    <ScenarioProvider>
+      <DemoSessionProvider>
+        <AppShellContent />
+      </DemoSessionProvider>
+    </ScenarioProvider>
   )
 }
