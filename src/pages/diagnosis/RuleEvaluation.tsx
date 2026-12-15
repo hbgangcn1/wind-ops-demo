@@ -1,7 +1,7 @@
 import { CircleCheck, ShieldCheck } from "lucide-react"
 import { SectionCard } from "@/components/common"
 import type { EventRecord } from "@/domain/types"
-import { ruleGuards, rulePredicates } from "./diagnosis-content"
+import { formatRuleSummary, ruleGuards, rulePredicates } from "./diagnosis-content"
 
 const resultCopy: Record<EventRecord["classification"], string> = {
   confirmed_anomaly: "通过 · 确认异常",
@@ -35,7 +35,7 @@ export function RuleEvaluation({ events, primaryEvent }: RuleEvaluationProps) {
             className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
             data-testid="rule-evaluation"
             data-rule-id={event.rule_id}
-            data-result="pass"
+            data-result={event.classification}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -47,7 +47,7 @@ export function RuleEvaluation({ events, primaryEvent }: RuleEvaluationProps) {
                 {resultCopy[event.classification]}
               </span>
             </div>
-            <p className="mb-0 mt-3 text-sm font-medium text-foreground">{event.rule_summary}</p>
+            <p className="mb-0 mt-3 text-sm font-medium text-foreground">{formatRuleSummary(event)}</p>
             <p className="mb-0 mt-2 text-sm leading-6 text-secondary-foreground">{rulePredicates[event.rule_id] ?? "谓词未登记，需回到规则规范复核。"}</p>
             <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0" aria-label={`${event.rule_id} 守卫与处置`}>
               {(ruleGuards[event.rule_id] ?? []).map((guard) => (

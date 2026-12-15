@@ -2,6 +2,7 @@ import { ArrowUpRight, FileText } from "lucide-react"
 import { Link } from "react-router-dom"
 import { SectionCard } from "@/components/common"
 import { buttonVariants } from "@/components/ui/button"
+import { formatRuleSummary } from "@/pages/diagnosis/diagnosis-content"
 import type { EventRecord, WorkOrder } from "@/domain/types"
 
 function formatUtc(value: string) {
@@ -50,7 +51,7 @@ export function EvidenceSummary({ draft, event, demoMode }: EvidenceSummaryProps
           </div>
           <div className="sm:col-span-3">
             <dt className="text-xs font-medium text-muted-foreground">判定条件</dt>
-            <dd className="m-0 mt-1 max-w-[75ch] text-sm leading-6 text-secondary-foreground">{event.rule_summary}</dd>
+            <dd className="m-0 mt-1 max-w-[75ch] text-sm leading-6 text-secondary-foreground">{formatRuleSummary(event)}</dd>
           </div>
           <div className="sm:col-span-3">
             <dt className="text-xs font-medium text-muted-foreground">事件窗口</dt>

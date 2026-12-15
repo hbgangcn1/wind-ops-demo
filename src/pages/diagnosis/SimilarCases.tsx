@@ -8,6 +8,8 @@ type SimilarCasesProps = {
   currentWorkOrderId: string | null
   actionNote?: string
   demoMode: boolean
+  /** Section description: preset cites work-orders.json； generated cites the active scenario. */
+  description: string
 }
 
 export function SimilarCases({
@@ -15,6 +17,7 @@ export function SimilarCases({
   currentWorkOrderId,
   actionNote,
   demoMode,
+  description,
 }: SimilarCasesProps) {
   const current = workOrders.find((order) => order.workOrderId === currentWorkOrderId)
   const cases = current
@@ -29,7 +32,7 @@ export function SimilarCases({
   return (
     <SectionCard
       title="相似案例"
-      description="来自合成 work-orders.json，按本机与同优先级检索；仅作检查路径参考，不代表历史故障标签。"
+      description={description}
       className="min-w-0"
     >
       <div id="similar-cases" className="scroll-mt-24">

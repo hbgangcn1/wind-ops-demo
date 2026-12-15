@@ -236,3 +236,54 @@ describe('buildEvidenceStats — generated scenarios are dynamic', () => {
     expect(statById(stats, 'cap-ratio').observed).toBeCloseTo(0.6, 2);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Todo 9 — the diagnosis timeline renders these stats directly
+// ---------------------------------------------------------------------------
+
+describe('buildEvidenceStats — page-wiring parity (Todo 9)', () => {
+  test('preset method copy carries no D9/D17/全日/18-interval literals', () => {
+    const dq1 = JSON.stringify(presetStats('WT-02', 'DQ1'));
+    expect(dq1).not.toContain('D9');
+    expect(dq1).not.toContain('全日');
+    // The frozen reading itself is still data (312.4° is the shipped value);
+    // only the hardcoded day/reading labels are gone.
+    expect(statById(presetStats('WT-02', 'DQ1'), 'frozen-reading').observed).toBe(312.4);
+
+    const dq2 = JSON.stringify(presetStats('WT-06', 'DQ2'));
+    expect(dq2).not.toContain('D17');
+    expect(dq2).not.toContain('全日');
+
+    const xc1 = JSON.stringify(presetStats('WT-08', 'XC1'));
+    expect(xc1).not.toContain('18 个即 3 小时');
+  });
+
+  test('benign temperature metric follows the alarm types, not the turbine id (WT-10 with A1)', () => {
+    // The old page hard-coded gen_t for turbine WT-10; the alarm-type rule
+    // picks gb_oil_t for an A1 recipe even on WT-10.
+    const fixture = runGenerated([inj('g-wt10-a1', 'BEN1', 'WT-10', W(13, 10, 13, 11), { recipe: 'A1' })]);
+    const stats = generatedStats(fixture, 'WT-10', 'BEN1');
+    expect(statById(stats, 'benign-temperature').metric).toBe('齿轮箱油温');
+    expect(statById(stats, 'benign-temperature').observed).toBe(78);
+  });
+
+  test('generated R2 pitch asymmetry and motor current come from the injected data', () => {
+    const fixture = runGenerated([inj('g-r2', 'R2', 'WT-02', W(6, 10, 6, 11), { asymDeg: 3, pmcRatio: 2.5 })]);
+    const stats = generatedStats(fixture, 'WT-02', 'R2');
+    expect(statById(stats, 'pitch-asymmetry').observed).toBeGreaterThan(2.5);
+    expect(statById(stats, 'pitch-asymmetry').observed).toBeLessThan(3.5);
+    expect(statById(stats, 'pmc2').deviation).toBeGreaterThan(0);
+  });
+
+  test('generated R3 yaw error and R4 power ratio are computed, not quoted', () => {
+    const r3 = runGenerated([inj('g-r3', 'R3', 'WT-03', W(7, 0, 7, 32 / 6), { biasDeg: 13, spikeDeg: 26 })]);
+    const r3Stats = generatedStats(r3, 'WT-03', 'R3');
+    expect(statById(r3Stats, 'yaw-event').observed).toBeGreaterThan(10);
+    expect(statById(r3Stats, 'yaw-alarm').observed).toBeGreaterThan(statById(r3Stats, 'yaw-alarm').baseline);
+
+    const r4 = runGenerated([inj('g-r4', 'R4', 'WT-04', W(8, 10, 8, 12), { deficitPct: -20 })]);
+    const r4Stats = generatedStats(r4, 'WT-04', 'R4');
+    expect(statById(r4Stats, 'power-ratio').observed).toBeLessThan(0.9);
+    expect(statById(r4Stats, 'power-ratio').observed).toBeGreaterThan(0.6);
+  });
+});

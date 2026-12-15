@@ -6,8 +6,9 @@ import { EmptyState, SectionCard, Skeleton } from "@/components/common"
 import { PageHeader } from "@/components/layout/PageHeader"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
-import { loadTurbineDiagnosis } from "@/data/repository"
 import type { TurbineDiagnosisData } from "@/data/repository"
+import { buildEvidenceStats } from "@/scenario/evidence"
+import { useScenario } from "@/state/scenario"
 import { DifferentialDiagnosis } from "./DifferentialDiagnosis"
 import { EvidenceTimeline } from "./EvidenceTimeline"
 import { LlmExplanation } from "./LlmExplanation"
@@ -16,7 +17,7 @@ import { SignalChart } from "./SignalChart"
 import { SimilarCases } from "./SimilarCases"
 import { TurbineHeader } from "./TurbineHeader"
 import { WhatsWouldChangeMyMind } from "./WhatsWouldChangeMyMind"
-import { caseContent, isTurbineId } from "./diagnosis-content"
+import { isTurbineId, resolveDiagnosisSurface } from "./diagnosis-content"
 
 function DiagnosisLoading({ turbineId }: { turbineId: string }) {
   return (
@@ -48,6 +49,7 @@ export function TurbineDiagnosisPage() {
   const turbineId = isTurbineId(normalizedId) ? normalizedId : null
   const { search } = useLocation()
   const demoMode = new URLSearchParams(search).get("demo") === "1"
+  const { mode, loaders } = useScenario()
   const [data, setData] = useState<TurbineDiagnosisData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -70,7 +72,7 @@ export function TurbineDiagnosisPage() {
     }
 
     setLoading(true)
-    loadTurbineDiagnosis(turbineId, controller.signal)
+    loaders.loadTurbineDiagnosis(turbineId, controller.signal)
       .then((result) => {
         if (active) setData(result)
       })
@@ -86,7 +88,7 @@ export function TurbineDiagnosisPage() {
       active = false
       controller.abort()
     }
-  }, [retryIndex, turbineId])
+  }, [loaders, retryIndex, turbineId])
 
   if (!turbineId) {
     return (
@@ -100,18 +102,17 @@ export function TurbineDiagnosisPage() {
     )
   }
 
-  const content = caseContent[turbineId]
-
   if (loading) {
     return <DiagnosisLoading turbineId={turbineId} />
   }
 
   if (error || !data) {
+    const errorSurface = resolveDiagnosisSurface({ mode, turbineId, event: null })
     return (
       <div className="flex min-w-0 flex-col gap-6">
-        <PageHeader title={`${turbineId} 单机诊断`} description={content.headline} />
+        <PageHeader title={`${turbineId} 单机诊断`} description={errorSurface.content.headline} />
         <SectionCard title="当前结论边界">
-          <p className="m-0 max-w-[75ch] text-sm leading-7 text-secondary-foreground">{content.summary}</p>
+          <p className="m-0 max-w-[75ch] text-sm leading-7 text-secondary-foreground">{errorSurface.content.summary}</p>
         </SectionCard>
         <EmptyState
           tone="error"
@@ -145,11 +146,23 @@ export function TurbineDiagnosisPage() {
   const currentWorkOrderId = primaryEvent.work_order_id
     ?? data.workOrders.find((order) => order.turbineId === turbineId && order.priority === "P3")?.workOrderId
     ?? null
+  // Preset keeps the shipped short alias (smoke: /work-order/wo-03);
+  // generated orders link by their full lowercased id.
   const workOrderPath = currentWorkOrderId
-    ? turbineId === "WT-03"
+    ? mode === "preset" && turbineId === "WT-03"
       ? "/work-order/wo-03"
       : `/work-order/${currentWorkOrderId.toLowerCase()}`
     : null
+
+  const stats = buildEvidenceStats({
+    event: primaryEvent,
+    series: data.scada,
+    baseline: data.baseline,
+    alarms: data.alarms,
+    calendar: data.calendar,
+  })
+  const surface = resolveDiagnosisSurface({ mode, turbineId, event: primaryEvent, stats })
+  const content = surface.content
 
   function toggleFalsePositive() {
     const next = !falsePositive
@@ -240,6 +253,8 @@ export function TurbineDiagnosisPage() {
             explanation={content.explanation}
             manualCitations={content.manualCitations}
             workOrderId={currentWorkOrderId}
+            label={surface.explanationLabel}
+            boundaryCaption={surface.boundaryCaption}
           />
           <WhatsWouldChangeMyMind falsifiers={content.falsifiers} />
         </div>
@@ -250,6 +265,7 @@ export function TurbineDiagnosisPage() {
         currentWorkOrderId={currentWorkOrderId}
         actionNote={content.actionNote}
         demoMode={demoMode}
+        description={surface.similarCasesDescription}
       />
 
       <Toaster />

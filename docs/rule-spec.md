@@ -84,8 +84,8 @@ Events are classified in priority order. First matching rule determines classifi
 ## Confirmation Rules (R1-R4)
 
 ### R1: Gearbox Overheating
-- **Trigger**: Gearbox oil temperature residual `> +8°C` for ≥6 consecutive valid intervals
-- **Residual**: `gb_oil_t - T_expected(power, amb_t)` where `T_expected` is baseline fit
+- **Trigger**: Gearbox oil temperature residual `> +8°C` for ≥12 consecutive valid intervals
+- **Residual**: `gb_oil_t - baseline fitted mean`, where the mean comes from the per-turbine baseline fit
 - **Guards**:
   - **Fleet heatwave guard**: Exclude if >50% of fleet has `gb_oil_t > 65°C` (ambient-driven, not equipment fault)
   - **Temp-frozen guard**: Exclude if `gb_oil_t` is constant for ≥3h (sensor stuck)

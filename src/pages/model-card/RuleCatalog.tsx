@@ -5,7 +5,7 @@ const rules = [
     id: "R1",
     name: "齿轮箱过热",
     group: "确认异常",
-    threshold: "油温残差 gb_oil_t - T_expected(power, amb_t) > +8°C，连续 ≥6 个有效点；全场热浪与温度冻结守卫必须排除。",
+    threshold: "油温残差 gb_oil_t - 基线拟合均值 > +8°C，连续 ≥12 个有效点；全场热浪与温度冻结守卫必须排除。",
     cannot: "不能定位齿轮、轴承或润滑系统的具体失效件，也不能替代油液分析和振动频谱诊断。",
   },
   {

@@ -18,6 +18,7 @@ import {
   narrativeRulePredicates,
   narrativeRuleGuards,
 } from '../../src/scenario/narrative';
+import { caseContent, resolveDiagnosisSurface } from '../../src/pages/diagnosis/diagnosis-content';
 import type { CalendarEntry, EventRecord, RawAlarm, TurbineSeries } from '../../src/domain/types';
 import type { Injection, ScenarioWindow } from '../../src/scenario/config';
 
@@ -181,5 +182,105 @@ describe('buildScenarioNarrative — one template per rule', () => {
     const narrative = RULE_FIXTURES.XC1();
     expect(narrative.summary).toContain('0.6比值');
     expect(narrative.explanation).not.toContain('18 个即 3 小时');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Todo 9 — diagnosis surface wiring (resolveDiagnosisSurface)
+// ---------------------------------------------------------------------------
+
+describe('resolveDiagnosisSurface — the one preset/generated copy seam', () => {
+  test('preset surface keeps the curated per-turbine caseContent and the AI draft chip', () => {
+    const surface = resolveDiagnosisSurface({
+      mode: 'preset',
+      turbineId: 'WT-03',
+      // Even a foreign event must not leak into preset copy: the curated
+      // caseContent wins in preset mode.
+      event: RULE_FIXTURES.R1().event,
+      stats: [],
+    });
+    expect(surface.content).toEqual(caseContent['WT-03']);
+    expect(surface.explanationLabel).toBe('AI 草稿，需人工确认');
+    expect(surface.boundaryCaption).toBe('故障假设由规则与证据给出，大模型只解释与起草');
+    expect(surface.similarCasesDescription).toContain('work-orders.json');
+  });
+
+  test('generated surface renders the rule template with the honesty label, never AI 草稿', () => {
+    const fixture = RULE_FIXTURES.R1();
+    const surface = resolveDiagnosisSurface({
+      mode: 'generated',
+      turbineId: 'WT-01',
+      event: fixture.event,
+      stats: fixture.stats,
+    });
+    expect(surface.content.headline).toBe('齿轮箱热异常，需现场核查');
+    expect(surface.content.summary).toContain('WT-01');
+    expect(surface.content.candidates).toHaveLength(3);
+    const oil = fixture.stats.find((stat) => stat.id === 'oil')!;
+    expect(surface.content.explanation).toContain(oil.observed + '°C');
+    expect(surface.explanationLabel).toBe('规则模板生成，需人工确认');
+    expect(surface.boundaryCaption).toBe('本场景说明由规则与证据模板生成，不调用大模型');
+    expect(surface.similarCasesDescription).toContain('当前场景的合成工单');
+    expect(surface.similarCasesDescription).not.toContain('work-orders.json');
+
+    const flat = JSON.stringify(surface);
+    expect(flat).not.toContain('AI 草稿');
+    expect(flat).not.toContain('EVT-04');
+    expect(flat).not.toContain('312.4');
+    expect(flat).not.toContain('D17');
+    expect(flat).not.toContain('D9');
+  });
+
+  test('every generated rule renders through the surface with its own template', () => {
+    for (const build of Object.values(RULE_FIXTURES)) {
+      const fixture = build();
+      const surface = resolveDiagnosisSurface({
+        mode: 'generated',
+        turbineId: fixture.event.turbineId as 'WT-01',
+        event: fixture.event,
+        stats: fixture.stats,
+      });
+      expect(surface.content.headline.length).toBeGreaterThan(0);
+      expect(surface.content.summary).toContain(fixture.event.turbineId);
+      expect(surface.explanationLabel).toBe('规则模板生成，需人工确认');
+      expect(surface.content.falsifiers.length).toBeGreaterThan(0);
+      expect(surface.content.manualCitations.length).toBeGreaterThan(0);
+      expect(surface.content.actionNote.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('generated surface with no event falls back to honest unavailable copy, not preset prose', () => {
+    const surface = resolveDiagnosisSurface({ mode: 'generated', turbineId: 'WT-03', event: null });
+    expect(surface.content.headline).toBe('诊断数据暂时不可用');
+    expect(surface.content.candidates).toHaveLength(0);
+    expect(surface.explanationLabel).toBe('规则模板生成，需人工确认');
+    const flat = JSON.stringify(surface);
+    expect(flat).not.toContain('EVT-04');
+    expect(flat).not.toContain('312.4');
+  });
+
+  test('non-fault generated surfaces carry their empty differential copy', () => {
+    const fixture = RULE_FIXTURES.DQ2();
+    const surface = resolveDiagnosisSurface({
+      mode: 'generated',
+      turbineId: 'WT-06',
+      event: fixture.event,
+      stats: fixture.stats,
+    });
+    expect(surface.content.candidates).toHaveLength(0);
+    expect(surface.content.emptyDifferential).toContain('不做推断');
+  });
+
+  test('R1 falsifiers say ≥12 in the template and in the preset caseContent', () => {
+    const template = RULE_FIXTURES.R1().falsifiers.join('');
+    expect(template).toContain('≥12');
+    expect(template).not.toContain('≥6');
+
+    const wt03 = caseContent['WT-03'].falsifiers.join('');
+    const wt04 = caseContent['WT-04'].falsifiers.join('');
+    for (const falsifierCopy of [wt03, wt04]) {
+      expect(falsifierCopy).toContain('≥12 个连续有效间隔');
+      expect(falsifierCopy).not.toContain('≥6');
+    }
   });
 });

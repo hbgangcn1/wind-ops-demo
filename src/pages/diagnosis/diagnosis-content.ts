@@ -1,4 +1,8 @@
-import type { Alternative } from "@/domain/types"
+import { getRuleSummary } from "@/domain/converge"
+import type { Alternative, EventRecord } from "@/domain/types"
+import { GENERATED_DRAFT_LABEL } from "@/scenario/artifacts"
+import type { EvidenceStat } from "@/scenario/evidence"
+import { buildScenarioNarrative } from "@/scenario/narrative"
 
 export const turbineIds = [
   "WT-01",
@@ -33,7 +37,7 @@ export function isTurbineId(value: string): value is TurbineId {
 }
 
 export const rulePredicates: Readonly<Record<string, string>> = {
-  R1: "gb_oil_t - T_expected(power, amb_t) > +8°C，连续 ≥6 个有效间隔；全场热浪守卫与 temp_frozen 守卫均不触发。",
+  R1: "gb_oil_t - 基线拟合均值 > +8°C，连续 ≥12 个有效间隔；全场热浪守卫与 temp_frozen 守卫均不触发。",
   R2: "max(pitch1, pitch2, pitch3) - min(pitch1, pitch2, pitch3) > 2.5°，连续 ≥6 个有效间隔且 ws >= 4 m/s；偏差桨叶 pmc > 1.5 × sibling_avg(pmc)；14 天内 ≥4 个 qualifying runs；pitch_frozen 守卫不触发。",
   R3: "abs(mean(circ_diff(wd, nacelle_pos))) > 10°，符号一致性 ≥80%；run length ≥6 个间隔，30 天内 ≥3 个 runs；vane_frozen 守卫不触发。",
   R4: "Region 2（3 ≤ ws < 12 m/s）power residual < -10%，连续 ≥12 个有效间隔；cap-signature、icing（amb_t < 2°C）与 anemo_frozen 守卫均不触发。",
@@ -110,7 +114,7 @@ export const caseContent: Record<TurbineId, CaseContent> = {
       },
     ],
     falsifiers: [
-      "同功率与环境温度下，油温残差回到 +8°C 以下，且不再形成 ≥6 个连续有效间隔的运行段。",
+      "同功率与环境温度下，油温残差回到 +8°C 以下，且不再形成 ≥12 个连续有效间隔的运行段。",
       "现场油样、振动频谱和齿轮箱检查均无异常，同时发现可复现的温度测量偏差。",
     ],
     manualCitations: ["《齿轮箱维护手册》§4.2 热平衡", "《状态监测规程》§2.1 温度与振动联检"],
@@ -136,7 +140,7 @@ export const caseContent: Record<TurbineId, CaseContent> = {
       },
     ],
     falsifiers: [
-      "后续油温残差形成 ≥6 个连续有效间隔并超过 +8°C。",
+      "后续油温残差形成 ≥12 个连续有效间隔并超过 +8°C。",
       "桨角不对称与电机电流同时满足 R2，且 14 天内达到规定运行段数。",
     ],
     manualCitations: ["《报警处置规程》§1.2 短暂波动", "《齿轮箱维护手册》§4.1 阈值与持续性"],
@@ -272,4 +276,109 @@ export const caseContent: Record<TurbineId, CaseContent> = {
     ],
     manualCitations: ["《报警处置规程》§1.2 短暂波动", "《偏航维护手册》§2.1 湍流影响"],
   },
+}
+
+// ---------------------------------------------------------------------------
+// Honesty labels and section copy (preset vs generated)
+// ---------------------------------------------------------------------------
+
+/** Preset prose is a pre-generated AI draft; the chip text is kept byte-identical. */
+export const PRESET_EXPLANATION_LABEL = "AI 草稿，需人工确认"
+export const PRESET_BOUNDARY_CAPTION = "故障假设由规则与证据给出，大模型只解释与起草"
+
+/** Generated prose is rule-template text; no LLM is involved at any point. */
+export const GENERATED_BOUNDARY_CAPTION = "本场景说明由规则与证据模板生成，不调用大模型"
+export const PRESET_SIMILAR_CASES_DESCRIPTION =
+  "来自合成 work-orders.json，按本机与同优先级检索；仅作检查路径参考，不代表历史故障标签。"
+export const GENERATED_SIMILAR_CASES_DESCRIPTION =
+  "来自当前场景的合成工单，按本机与同优先级检索；仅作检查路径参考，不代表历史故障标签。"
+
+// ---------------------------------------------------------------------------
+// R1 truth alignment (GAP-9)
+// ---------------------------------------------------------------------------
+
+/**
+ * Displayed rule summary. The shipped `events.json` still carries the legacy
+ * R1 copy ("≥6 个间隔"， bytes must not change), and generated events already
+ * carry the corrected summary; this helper guarantees the UI never shows the
+ * wrong R1 predicate, in either mode. Non-R1 summaries pass through verbatim.
+ */
+export function formatRuleSummary(event: Pick<EventRecord, "rule_id" | "rule_summary">): string {
+  if (event.rule_id === "R1") return getRuleSummary("R1", "generated")
+  return event.rule_summary
+}
+
+// ---------------------------------------------------------------------------
+// Diagnosis surface: one narrative seam for preset and generated modes
+// ---------------------------------------------------------------------------
+
+export type DiagnosisMode = "preset" | "generated"
+
+export type DiagnosisSurface = {
+  /** Verdict panel copy plus differential/falsifier/action content. */
+  content: CaseContent
+  /** Chip label on the explanation card (AI 草稿 vs 规则模板生成). */
+  explanationLabel: string
+  /** Boundary caption rendered under the explanation body. */
+  boundaryCaption: string
+  /** 相似案例 section description (work-orders.json vs 当前场景合成工单). */
+  similarCasesDescription: string
+}
+
+/** Generated-mode fallback when the scenario data could not be loaded. */
+const GENERATED_UNAVAILABLE_CONTENT: CaseContent = {
+  headline: "诊断数据暂时不可用",
+  summary: "当前场景的数据未能加载，无法基于规则与证据形成诊断结论。",
+  explanation: "",
+  tone: "normal",
+  candidates: [],
+  falsifiers: [],
+  manualCitations: [],
+}
+
+/**
+ * Resolves the diagnosis copy for the active scenario mode — the single place
+ * where curated preset prose and generated rule templates meet. Preset keeps
+ * the curated per-turbine `caseContent`; generated mode builds the narrative
+ * from the computed evidence stats, with no per-turbine preset text.
+ */
+export function resolveDiagnosisSurface(input: {
+  mode: DiagnosisMode
+  turbineId: TurbineId
+  event: EventRecord | null
+  stats?: EvidenceStat[]
+}): DiagnosisSurface {
+  if (input.mode === "generated") {
+    if (input.event === null) {
+      return {
+        content: GENERATED_UNAVAILABLE_CONTENT,
+        explanationLabel: GENERATED_DRAFT_LABEL,
+        boundaryCaption: GENERATED_BOUNDARY_CAPTION,
+        similarCasesDescription: GENERATED_SIMILAR_CASES_DESCRIPTION,
+      }
+    }
+    const narrative = buildScenarioNarrative({ event: input.event, stats: input.stats ?? [] })
+    return {
+      content: {
+        headline: narrative.headline,
+        summary: narrative.summary,
+        explanation: narrative.explanation,
+        tone: narrative.tone,
+        candidates: narrative.candidates,
+        falsifiers: narrative.falsifiers,
+        manualCitations: narrative.citations,
+        emptyDifferential: narrative.emptyDifferential || undefined,
+        actionNote: narrative.actionNote,
+      },
+      explanationLabel: narrative.label,
+      boundaryCaption: GENERATED_BOUNDARY_CAPTION,
+      similarCasesDescription: GENERATED_SIMILAR_CASES_DESCRIPTION,
+    }
+  }
+  return {
+    content: caseContent[input.turbineId],
+    explanationLabel: PRESET_EXPLANATION_LABEL,
+    boundaryCaption: PRESET_BOUNDARY_CAPTION,
+    similarCasesDescription: PRESET_SIMILAR_CASES_DESCRIPTION,
+  }
 }

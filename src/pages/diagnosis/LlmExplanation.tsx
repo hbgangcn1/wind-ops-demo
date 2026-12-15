@@ -1,18 +1,26 @@
 import { BookOpen, FileText, Link2 } from "lucide-react"
 import { SectionCard } from "@/components/common"
-
-const boundaryCaption = "故障假设由规则与证据给出，大模型只解释与起草"
+import {
+  PRESET_BOUNDARY_CAPTION,
+  PRESET_EXPLANATION_LABEL,
+} from "./diagnosis-content"
 
 type LlmExplanationProps = {
   explanation: string
   manualCitations: string[]
   workOrderId: string | null
+  /** Honesty chip: preset keeps AI 草稿； generated passes 规则模板生成，需人工确认. */
+  label?: string
+  /** Boundary caption under the explanation body. */
+  boundaryCaption?: string
 }
 
 export function LlmExplanation({
   explanation,
   manualCitations,
   workOrderId,
+  label = PRESET_EXPLANATION_LABEL,
+  boundaryCaption = PRESET_BOUNDARY_CAPTION,
 }: LlmExplanationProps) {
   return (
     <SectionCard
@@ -22,7 +30,7 @@ export function LlmExplanation({
       actions={(
         <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-warning/40 bg-warning/5 px-2 py-1 text-xs font-semibold text-warning">
           <FileText className="size-3.5" aria-hidden="true" />
-          AI 草稿，需人工确认
+          {label}
         </span>
       )}
     >
