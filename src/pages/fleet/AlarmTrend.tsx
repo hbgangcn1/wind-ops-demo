@@ -3,9 +3,11 @@ import type { EChartsOption } from "echarts"
 import { ChartFrame } from "@/components/charts/ChartFrame"
 import { EChart } from "@/components/charts/EChart"
 import type { EventRecord } from "@/domain/types"
+import type { OverviewAlarmTrendView } from "@/scenario/overview-view"
 
 type AlarmTrendProps = {
   events: EventRecord[]
+  trend: OverviewAlarmTrendView
 }
 
 type TrendRow = {
@@ -14,7 +16,7 @@ type TrendRow = {
   events: number
 }
 
-export function AlarmTrend({ events }: AlarmTrendProps) {
+export function AlarmTrend({ events, trend }: AlarmTrendProps) {
   const rows = useMemo<TrendRow[]>(() => {
     const startTimes = events.map((event) => Date.parse(event.startTime))
     const endTimes = events.map((event) => Date.parse(event.endTime))
@@ -74,11 +76,11 @@ export function AlarmTrend({ events }: AlarmTrendProps) {
     <div className="min-w-0">
       <ChartFrame
         title="报警趋势"
-        subtitle="按事件开始日归集 218 条原始报警与 14 个事件；不是逐条报警时间序列。"
+        subtitle={trend.subtitle}
       >
         <EChart
           option={option}
-          ariaLabel="一月份原始报警与归并事件趋势，按事件开始日统计"
+          ariaLabel={trend.ariaLabel}
           table={{
             caption: "报警趋势数据，按事件开始日归集",
             columns: [

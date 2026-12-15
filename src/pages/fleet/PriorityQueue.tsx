@@ -9,6 +9,7 @@ import {
 import type { Severity } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import type { EventRecord, WorkOrder } from "@/domain/types"
+import type { OverviewQueueView } from "@/scenario/overview-view"
 import { cn } from "cn"
 import type { FunnelStage } from "./ConvergenceFunnel"
 
@@ -25,20 +26,12 @@ type QueueItem = {
 }
 
 type PriorityQueueProps = {
+  queue: OverviewQueueView
   events: EventRecord[]
   workOrders: WorkOrder[]
   activeStage: FunnelStage
   onClearFilter: () => void
-  priorityOrder: readonly string[]
-  lostEnergyByTurbine: Readonly<Record<string, number>>
   demoMode: boolean
-}
-
-const stageDescriptions: Record<FunnelStage, string> = {
-  raw: "218 条原始报警 ID，按机组处置优先级排列；每条都可回到所属机组。",
-  events: "14 个归并事件，包含 6 个已排除的良性事件。",
-  nonBenign: "8 个非良性事件，包含确认异常、数据质量、外部约束与计划维护。",
-  confirmed: "4 个确认异常按处置优先级排列；WT-03、WT-07、WT-09 优先，WT-05 第四。",
 }
 
 function severityFor(priority: WorkOrder["priority"] | undefined): Severity | null {
@@ -49,19 +42,20 @@ function severityFor(priority: WorkOrder["priority"] | undefined): Severity | nu
 }
 
 export function PriorityQueue({
+  queue,
   events,
   workOrders,
   activeStage,
   onClearFilter,
-  priorityOrder,
-  lostEnergyByTurbine,
   demoMode,
 }: PriorityQueueProps) {
+  const primaryAction = queue.primaryAction
+
   const sortedEvents = [...events].sort((left, right) => {
-    const leftRank = priorityOrder.indexOf(left.turbineId)
-    const rightRank = priorityOrder.indexOf(right.turbineId)
-    const normalizedLeft = leftRank === -1 ? priorityOrder.length : leftRank
-    const normalizedRight = rightRank === -1 ? priorityOrder.length : rightRank
+    const leftRank = queue.priorityOrder.indexOf(left.turbineId)
+    const rightRank = queue.priorityOrder.indexOf(right.turbineId)
+    const normalizedLeft = leftRank === -1 ? queue.priorityOrder.length : leftRank
+    const normalizedRight = rightRank === -1 ? queue.priorityOrder.length : rightRank
     return normalizedLeft - normalizedRight || left.eventId.localeCompare(right.eventId)
   })
 
@@ -96,15 +90,21 @@ export function PriorityQueue({
       key: event.eventId,
       rawAlarmId: null,
       lostEnergyMWh: event.classification === "confirmed_anomaly"
-        ? lostEnergyByTurbine[event.turbineId] ?? null
+        ? queue.lostEnergyByTurbine[event.turbineId] ?? null
         : null,
     }]
   })
 
+  // The first item of the primary turbine carries the page-level CTA.
+  const primaryIndex =
+    primaryAction === null
+      ? -1
+      : items.findIndex((item) => item.turbineId === primaryAction.turbineId)
+
   return (
     <SectionCard
       title="今日优先队列"
-      description={stageDescriptions[activeStage]}
+      description={queue.stageDescriptions[activeStage]}
       className="min-w-0"
       actions={activeStage !== "events" ? (
         <Button variant="ghost" size="sm" onClick={onClearFilter}>
@@ -121,7 +121,7 @@ export function PriorityQueue({
         <EmptyState
           compact
           title="当前阶段没有队列项"
-          description="清除筛选后可查看全部 14 个归并事件。"
+          description={queue.emptyDescription}
           action={<Button variant="outline" onClick={onClearFilter}>查看全部事件</Button>}
         />
       ) : (
@@ -134,7 +134,7 @@ export function PriorityQueue({
           data-stage={activeStage}
         >
           {items.map((item, index) => {
-            const isPrimary = index === 0 && item.turbineId === "WT-03"
+            const isPrimary = primaryAction !== null && index === primaryIndex
             const diagnosisPath = `/diagnosis/${item.turbineId.toLowerCase()}${demoMode ? "?demo=1" : ""}`
 
             return (
@@ -174,9 +174,9 @@ export function PriorityQueue({
                         今日损失 {item.lostEnergyMWh.toFixed(1)} MWh
                       </span>
                     ) : null}
-                    {isPrimary ? (
+                    {isPrimary && primaryAction !== null ? (
                       <span className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
-                        查看 WT-03 证据链
+                        {primaryAction.text}
                         <ArrowUpRight className="size-4" aria-hidden="true" />
                       </span>
                     ) : (

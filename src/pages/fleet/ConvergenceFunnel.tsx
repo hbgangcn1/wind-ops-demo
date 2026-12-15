@@ -1,9 +1,10 @@
 import { ArrowDown } from "lucide-react"
 import { SectionCard } from "@/components/common"
 import type { FleetSummary } from "@/data/repository"
+import type { FunnelStageId } from "@/scenario/overview-view"
 import { cn } from "cn"
 
-export type FunnelStage = "raw" | "events" | "nonBenign" | "confirmed"
+export type FunnelStage = FunnelStageId
 
 type ConvergenceFunnelProps = {
   funnel: FleetSummary["convergenceFunnel"]

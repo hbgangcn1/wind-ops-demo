@@ -1,60 +1,55 @@
 import { Metric } from "@/components/common"
+import type { OverviewKpisView } from "@/scenario/overview-view"
 
 type KpiStripProps = {
-  availability: number
-  confirmedAnomalies: number
-  estimatedLostEnergyMWh: number
-  workOrderCount: number
-  hasSensorInspection: boolean
+  kpis: OverviewKpisView | null
   loading?: boolean
 }
 
-export function KpiStrip({
-  availability,
-  confirmedAnomalies,
-  estimatedLostEnergyMWh,
-  workOrderCount,
-  hasSensorInspection,
-  loading = false,
-}: KpiStripProps) {
+export function KpiStrip({ kpis, loading = false }: KpiStripProps) {
+  const availability = kpis?.availability ?? null
+  const confirmedAnomalies = kpis?.confirmedAnomalies ?? null
+  const lostEnergy = kpis?.lostEnergy ?? null
+  const confirmedWorkOrders = kpis?.confirmedWorkOrders ?? null
+
   return (
     <section aria-label="全场关键指标" className="min-w-0">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Metric
           label="全场可利用率"
-          value={availability.toFixed(1)}
+          value={availability === null ? null : availability.value.toFixed(1)}
           unit="%"
-          description="当前 10 台机组的合成运行统计"
+          description={availability?.description}
           tone="success"
           loading={loading}
         />
         <Metric
           label="确认异常"
-          value={confirmedAnomalies}
+          value={confirmedAnomalies === null ? null : confirmedAnomalies.value}
           unit="台"
-          description="规则与证据同时确认，不含良性报警"
+          description={confirmedAnomalies?.description}
           tone="danger"
           loading={loading}
         />
         <Metric
           label="今日估计损失电量"
-          value={estimatedLostEnergyMWh.toFixed(1)}
+          value={lostEnergy === null ? null : lostEnergy.value.toFixed(1)}
           unit="MWh"
-          description="仅汇总今日 4 个确认异常"
+          description={lostEnergy?.description}
           tone="warning"
           loading={loading}
         />
         <Metric
           label="确认异常工单"
-          value={workOrderCount}
+          value={confirmedWorkOrders === null ? null : confirmedWorkOrders.value}
           unit="张"
-          description="每个确认异常对应一张工单"
+          description={confirmedWorkOrders?.description}
           loading={loading}
         />
       </div>
-      {!loading && hasSensorInspection ? (
+      {!loading && kpis?.p3Note ? (
         <p className="mb-0 mt-3 text-xs text-muted-foreground">
-          另有 WT-02 的 P3 传感器检查行动；它属于数据质量处置，不计入上述 4 张确认异常工单。
+          {kpis.p3Note}
         </p>
       ) : null}
     </section>
