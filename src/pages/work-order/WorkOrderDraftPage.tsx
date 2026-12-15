@@ -6,30 +6,18 @@ import { EmptyState, SectionCard, Skeleton, StatusBadge } from "@/components/com
 import { PageHeader } from "@/components/layout/PageHeader"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
-import { loadDemoScript, loadEvents, loadWorkOrders } from "@/data/repository"
 import type { DemoScript } from "@/data/repository"
 import type { EventRecord, WorkOrder } from "@/domain/types"
+import { useScenario } from "@/state/scenario"
 import { AcceptRejectBar } from "./AcceptRejectBar"
 import { EvidenceSummary } from "./EvidenceSummary"
 import { FeedbackDialog } from "./FeedbackDialog"
 import { PartsAndTools } from "./PartsAndTools"
 import { SafetyChecklist } from "./SafetyChecklist"
 import { WorkOrderForm } from "./WorkOrderForm"
+import { resolveWorkOrder, workOrderEmptyState } from "./work-order-content"
 import type { EditableField, EditableWorkOrder, FeedbackValue, SaveState } from "./types"
 import "./work-order.css"
-
-function resolveWorkOrder(orders: WorkOrder[], routeId: string) {
-  const normalizedRouteId = routeId.trim().toLowerCase()
-  const directMatch = orders.find((order) => order.workOrderId.toLowerCase() === normalizedRouteId)
-  if (directMatch) return directMatch
-
-  const shortIdMatch = normalizedRouteId.match(/^(?:wo-)?(?:wt-)?(\d{1,2})$/)
-  if (!shortIdMatch) return undefined
-
-  const turbineId = `WT-${shortIdMatch[1].padStart(2, "0")}`
-  const turbineOrders = orders.filter((order) => order.turbineId === turbineId)
-  return turbineOrders.find((order) => order.priority !== "P3") ?? turbineOrders[0]
-}
 
 function LocalNotice() {
   return (
@@ -68,6 +56,8 @@ export function WorkOrderDraftPage() {
   const routeId = params.workOrderId ?? ""
   const { search } = useLocation()
   const demoMode = new URLSearchParams(search).get("demo") === "1"
+  const { loaders } = useScenario()
+  const [orders, setOrders] = useState<WorkOrder[]>([])
   const [events, setEvents] = useState<EventRecord[]>([])
   const [draft, setDraft] = useState<EditableWorkOrder | null>(null)
   const [demoStep, setDemoStep] = useState<DemoScript["steps"][number] | null>(null)
@@ -84,6 +74,7 @@ export function WorkOrderDraftPage() {
     let active = true
     setLoading(true)
     setError(null)
+    setOrders([])
     setDraft(null)
     setEvents([])
     setDemoStep(null)
@@ -93,15 +84,16 @@ export function WorkOrderDraftPage() {
     setRejectionReason("")
 
     Promise.all([
-      loadWorkOrders(controller.signal),
-      loadEvents(controller.signal),
-      demoMode ? loadDemoScript(controller.signal) : Promise.resolve(null),
+      loaders.loadWorkOrders(controller.signal),
+      loaders.loadEvents(controller.signal),
+      demoMode ? loaders.loadDemoScript(controller.signal) : Promise.resolve(null),
     ])
-      .then(([orders, loadedEvents, demoScript]) => {
+      .then(([loadedOrders, loadedEvents, demoScript]) => {
         if (!active) return
         const nextDemoStep = demoScript?.steps.find((step) => step.step === 3) ?? null
         if (demoMode && !nextDemoStep) throw new Error("演示脚本缺少第 3 步。")
-        const sourceDraft = resolveWorkOrder(orders, routeId)
+        const sourceDraft = resolveWorkOrder(loadedOrders, routeId)
+        setOrders(loadedOrders)
         setEvents(loadedEvents)
         setDemoStep(nextDemoStep)
         setDraft(sourceDraft ? { ...sourceDraft, notes: "" } : null)
@@ -118,7 +110,7 @@ export function WorkOrderDraftPage() {
       active = false
       controller.abort()
     }
-  }, [demoMode, retryIndex, routeId])
+  }, [demoMode, loaders, retryIndex, routeId])
 
   function updateField<FieldName extends EditableField>(
     field: FieldName,
@@ -181,6 +173,7 @@ export function WorkOrderDraftPage() {
   }
 
   if (!draft) {
+    const fallback = workOrderEmptyState(orders, routeId)
     return (
       <div className="work-order-page flex min-w-0 flex-col gap-6">
         <PageHeader title="工单建议" description="当前地址没有对应的静态工单草稿。" />
@@ -188,8 +181,8 @@ export function WorkOrderDraftPage() {
         <EmptyState
           icon={CircleAlert}
           title="没有可用工单草稿"
-          description={`无法将 ${routeId || "空地址"} 映射到工单。可使用 /work-order/wo-03，或直接打开完整工单编号。`}
-          action={<Link to="/work-order/wo-03" className={buttonVariants({ variant: "outline" })}>打开 WT-03 草稿</Link>}
+          description={fallback.description}
+          action={<Link to={fallback.path} className={buttonVariants({ variant: "outline" })}>{fallback.label}</Link>}
         />
       </div>
     )
@@ -228,7 +221,7 @@ export function WorkOrderDraftPage() {
             <strong className="text-sm font-semibold text-primary">3/3 {demoStep.title}</strong>
             <p className="mb-0 mt-1 text-sm text-secondary-foreground">{demoStep.description}</p>
           </div>
-          <Link to="/diagnosis/wt-03?demo=1" className={buttonVariants({ variant: "outline" })}>
+          <Link to={`/diagnosis/${draft.turbineId.toLowerCase()}?demo=1`} className={buttonVariants({ variant: "outline" })}>
             <ArrowLeft aria-hidden="true" />
             上一步：证据链
           </Link>

@@ -1,7 +1,12 @@
 import { SectionCard } from "@/components/common"
 import type { DataCardData } from "@/data/repository"
-
-const HEALTH_FORMULA = "100 - 30*high - 18*medium - 8*data_quality"
+import type { EventRecord, WorkOrder } from "@/domain/types"
+import {
+  computeClassificationHistogram,
+  convergenceDescription,
+  histogramHeading,
+  workOrderBoundaryCopy,
+} from "./model-card-content"
 
 const rawAlarmPolicies = [
   { id: "A1", signal: "齿轮箱油温", threshold: "gb_oil_t > 75°C", emission: "逐间隔" },
@@ -14,19 +19,37 @@ const rawAlarmPolicies = [
   { id: "A8", signal: "状态切换", threshold: "st[i] ≠ st[i-1]，排除 nodata / curtail 切换", emission: "仅边沿" },
 ] as const
 
-const classificationRows = [
-  { label: "确认异常", value: 4, note: "R1–R4" },
-  { label: "数据质量", value: 2, note: "DQ1 / DQ2" },
-  { label: "外部约束", value: 1, note: "XC1" },
-  { label: "计划维护", value: 1, note: "MN1" },
-  { label: "已排除良性", value: 6, note: "BEN1" },
+const classificationNotes = [
+  { label: "确认异常", note: "R1–R4" },
+  { label: "数据质量", note: "DQ1 / DQ2" },
+  { label: "外部约束", note: "XC1" },
+  { label: "计划维护", note: "MN1" },
+  { label: "已排除良性", note: "BEN1" },
 ] as const
 
 type DataCardProps = {
   data: DataCardData
+  /** The active scenario's events; the histogram is computed from them. */
+  events: EventRecord[]
+  /** The active scenario's work orders; drives the boundary copy. */
+  workOrders: WorkOrder[]
+  /** Origin-panel provenance note (generated mode only; preset keeps the shipped copy). */
+  provenanceNote?: string | null
 }
 
-export function DataCard({ data }: DataCardProps) {
+export function DataCard({ data, events, workOrders, provenanceNote }: DataCardProps) {
+  const histogram = computeClassificationHistogram(events)
+  const histogramValues = [
+    histogram.confirmedAnomalies,
+    histogram.dataQuality,
+    histogram.externalConstraint,
+    histogram.maintenance,
+    histogram.dismissedBenign,
+  ]
+  const classificationRows = classificationNotes.map((row, index) => ({
+    ...row,
+    value: histogramValues[index],
+  }))
   const coverage = [
     { label: "风机", value: `${data.coverage.turbines} 台` },
     { label: "时间覆盖", value: `${data.coverage.days} 天` },
@@ -65,6 +88,11 @@ export function DataCard({ data }: DataCardProps) {
             <p className="mb-0 mt-2 text-sm text-muted-foreground">
               <code className="font-mono text-foreground">{data.seed}</code>；相同源码与种子生成相同数据。
             </p>
+            {provenanceNote ? (
+              <p className="mb-0 mt-2 text-sm font-medium text-warning" data-testid="data-card-provenance-note">
+                {provenanceNote}
+              </p>
+            ) : null}
           </div>
           <div>
             <h3 className="m-0 text-sm font-semibold">风况设定</h3>
@@ -127,7 +155,7 @@ export function DataCard({ data }: DataCardProps) {
       <SectionCard
         id="convergence"
         title="报警收敛与事件分类"
-        description="218 条原始报警依次归并为 14 个事件、8 个非良性事件和 4 个确认异常。"
+        description={convergenceDescription(data.funnel)}
         className="scroll-mt-20"
         tabIndex={-1}
       >
@@ -147,7 +175,7 @@ export function DataCard({ data }: DataCardProps) {
             </ol>
           </section>
           <section aria-labelledby="histogram-heading">
-            <h3 id="histogram-heading" className="m-0 text-sm font-semibold">分类直方图：4 / 2 / 1 / 1 / 6</h3>
+            <h3 id="histogram-heading" className="m-0 text-sm font-semibold">{histogramHeading(histogram)}</h3>
             <dl className="m-0">
               {classificationRows.map((row) => (
                 <div key={row.label} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-border py-3 last:border-0">
@@ -169,8 +197,8 @@ export function DataCard({ data }: DataCardProps) {
         tabIndex={-1}
       >
         <h3 className="m-0 text-sm font-semibold">健康分公式</h3>
-        <code className="mt-3 block max-w-full overflow-x-auto rounded-md border border-border bg-background px-4 py-3 font-mono text-sm text-primary">
-          {HEALTH_FORMULA}
+        <code className="mt-3 block max-w-full overflow-x-auto rounded-md border border-border bg-background px-4 py-3 font-mono text-sm text-primary" data-testid="health-formula">
+          {data.healthFormula}
         </code>
         <p className="mb-0 mt-3 text-sm leading-6 text-muted-foreground">
           high、medium、data_quality 分别表示高风险、中风险和数据质量计数；健康分只用于本 demo 的相对排序。
@@ -178,8 +206,8 @@ export function DataCard({ data }: DataCardProps) {
         <div className="mt-6 grid gap-6 xl:grid-cols-2">
           <section>
             <h3 className="m-0 text-sm font-semibold">工单边界</h3>
-            <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground">
-              4 个确认异常各对应 1 张工单，共 4 张。WT-02 另有 1 张 P3 传感器检查，不计入确认异常工单；WT-06 只有遥测恢复行动，不生成故障工单。
+            <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground" data-testid="work-order-boundary">
+              {workOrderBoundaryCopy(events, workOrders)}
             </p>
           </section>
           <section>

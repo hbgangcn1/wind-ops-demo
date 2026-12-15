@@ -3,13 +3,15 @@ import { CircleAlert, ClipboardCheck, RotateCcw } from "lucide-react"
 import { EmptyState, SectionCard, Skeleton } from "@/components/common"
 import { PageHeader } from "@/components/layout/PageHeader"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { loadDataCard } from "@/data/repository"
 import type { DataCardData } from "@/data/repository"
+import type { EventRecord, WorkOrder } from "@/domain/types"
+import { useScenario } from "@/state/scenario"
 import { DataCard } from "./DataCard"
 import { FaultInjectionTable } from "./FaultInjectionTable"
 import { Limitations } from "./Limitations"
 import { RealPilotChecklist } from "./RealPilotChecklist"
 import { RuleCatalog } from "./RuleCatalog"
+import { PRESET_DISPOSITIONS, dataCardProvenanceNote } from "./model-card-content"
 
 const sectionLinks = [
   { href: "#data-origin", label: "数据来源" },
@@ -45,7 +47,10 @@ function DataModelCardLoading() {
 }
 
 export function DataModelCardPage() {
+  const { mode, loaders } = useScenario()
   const [data, setData] = useState<DataCardData | null>(null)
+  const [events, setEvents] = useState<EventRecord[]>([])
+  const [workOrders, setWorkOrders] = useState<WorkOrder[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryIndex, setRetryIndex] = useState(0)
@@ -56,10 +61,19 @@ export function DataModelCardPage() {
     setLoading(true)
     setError(null)
     setData(null)
+    setEvents([])
+    setWorkOrders([])
 
-    loadDataCard(controller.signal)
-      .then((result) => {
-        if (active) setData(result)
+    Promise.all([
+      loaders.loadDataCard(controller.signal),
+      loaders.loadEvents(controller.signal),
+      loaders.loadWorkOrders(controller.signal),
+    ])
+      .then(([loadedCard, loadedEvents, loadedOrders]) => {
+        if (!active) return
+        setData(loadedCard)
+        setEvents(loadedEvents)
+        setWorkOrders(loadedOrders)
       })
       .catch((caught: unknown) => {
         if (!active || (caught instanceof DOMException && caught.name === "AbortError")) return
@@ -73,7 +87,7 @@ export function DataModelCardPage() {
       active = false
       controller.abort()
     }
-  }, [retryIndex])
+  }, [loaders, retryIndex])
 
   return (
     <div className="flex min-w-0 flex-col gap-6" data-testid="data-model-page">
@@ -117,8 +131,17 @@ export function DataModelCardPage() {
 
       {!loading && !error && data ? (
         <>
-          <DataCard data={data} />
-          <FaultInjectionTable injections={data.injections} />
+          <DataCard
+            data={data}
+            events={events}
+            workOrders={workOrders}
+            provenanceNote={dataCardProvenanceNote(mode)}
+          />
+          <FaultInjectionTable
+            injections={data.injections}
+            events={events}
+            fallbackDispositions={mode === "preset" ? PRESET_DISPOSITIONS : undefined}
+          />
           <RuleCatalog />
           <Limitations limitations={data.limitations} noAccuracyClaims={data.noAccuracyClaims} />
           <RealPilotChecklist />
