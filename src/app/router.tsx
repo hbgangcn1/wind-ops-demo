@@ -22,6 +22,11 @@ async function loadDataModelCardPage() {
   return { Component: DataModelCardPage }
 }
 
+async function loadScenarioLabPage() {
+  const { ScenarioLabPage } = await import('@/pages/scenario-lab/ScenarioLabPage')
+  return { Component: ScenarioLabPage }
+}
+
 function NotFoundPage() {
   return (
     <>
@@ -51,6 +56,7 @@ const router = createBrowserRouter(
         { path: 'diagnosis/:turbineId', lazy: loadTurbineDiagnosisPage },
         { path: 'work-order/:workOrderId', lazy: loadWorkOrderDraftPage },
         { path: 'data-model', lazy: loadDataModelCardPage },
+        { path: 'scenario-lab', lazy: loadScenarioLabPage },
         { path: '*', lazy: async () => ({ Component: NotFoundPage }) },
       ],
     },

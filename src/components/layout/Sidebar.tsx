@@ -1,12 +1,51 @@
-import { Activity, ClipboardCheck, Database, LayoutDashboard, Wind } from 'lucide-react'
+import { useMemo } from 'react'
+import { Activity, ClipboardCheck, Database, FlaskConical, LayoutDashboard, Wind } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { useScenario } from '@/state/scenario'
 
-const navItems = [
-  { to: '/fleet', match: '/fleet', label: '全场总览', icon: LayoutDashboard },
-  { to: '/diagnosis/wt-03', match: '/diagnosis', label: '单机诊断', icon: Activity },
-  { to: '/work-order/wo-03', match: '/work-order', label: '工单建议', icon: ClipboardCheck },
-  { to: '/data-model', match: '/data-model', label: '数据与模型', icon: Database },
-]
+type NavItem = {
+  to: string
+  match: string
+  label: string
+  icon: LucideIcon
+}
+
+function useNavItems(): NavItem[] {
+  const { mode, bundle } = useScenario()
+
+  return useMemo<NavItem[]>(() => {
+    const isPreset = mode === 'preset'
+
+    // Preset mode: fixed targets
+    if (isPreset) {
+      return [
+        { to: '/fleet', match: '/fleet', label: '全场总览', icon: LayoutDashboard },
+        { to: '/diagnosis/wt-03', match: '/diagnosis', label: '单机诊断', icon: Activity },
+        { to: '/work-order/wo-03', match: '/work-order', label: '工单建议', icon: ClipboardCheck },
+        { to: '/data-model', match: '/data-model', label: '数据与模型', icon: Database },
+        { to: '/scenario-lab', match: '/scenario-lab', label: '场景实验', icon: FlaskConical },
+      ]
+    }
+
+    // Generated mode: scenario-derived targets
+    const confirmedEvents = bundle?.events.filter((e) => e.classification === 'confirmed_anomaly') ?? []
+    const firstConfirmedTurbine = confirmedEvents[0]?.turbineId
+    const diagnosisTarget = firstConfirmedTurbine ? `/diagnosis/${firstConfirmedTurbine.toLowerCase()}` : '/scenario-lab'
+
+    const workOrders = bundle?.workOrders ?? []
+    const firstWorkOrder = workOrders[0]?.workOrderId
+    const workOrderTarget = firstWorkOrder ? `/work-order/${firstWorkOrder.toLowerCase()}` : '/scenario-lab'
+
+    return [
+      { to: '/fleet', match: '/fleet', label: '全场总览', icon: LayoutDashboard },
+      { to: diagnosisTarget, match: '/diagnosis', label: '单机诊断', icon: Activity },
+      { to: workOrderTarget, match: '/work-order', label: '工单建议', icon: ClipboardCheck },
+      { to: '/data-model', match: '/data-model', label: '数据与模型', icon: Database },
+      { to: '/scenario-lab', match: '/scenario-lab', label: '场景实验', icon: FlaskConical },
+    ]
+  }, [mode, bundle])
+}
 
 type SidebarProps = {
   id?: string
@@ -16,6 +55,7 @@ type SidebarProps = {
 
 export function Sidebar({ id, variant = 'desktop', onNavigate }: SidebarProps) {
   const { pathname } = useLocation()
+  const navItems = useNavItems()
 
   return (
     <aside
