@@ -14,6 +14,17 @@ export interface Turbine {
   commissionDate: string; // ISO date
 }
 
+/** Fleet metadata as shipped in public/data/turbines.json (id-keyed). */
+export interface TurbineMetadata {
+  id: string;
+  model: string;
+  hubHeight: number; // meters
+  ratedPower: number; // kW
+  cutInWindSpeed: number; // m/s
+  ratedWindSpeed: number; // m/s
+  cutOutWindSpeed: number; // m/s
+}
+
 export interface ScadaPoint {
   t: string; // ISO timestamp
   ws: number; // wind speed, m/s
@@ -166,8 +177,9 @@ export interface BaselineSet {
 }
 
 export interface CalendarEntry {
+  id: string;
   turbineId: string;
-  type: 'maintenance' | 'curtailment' | 'fault' | 'other';
+  type: 'maintenance' | 'curtailment' | 'data_quality' | 'fault' | 'other';
   startTime: string; // ISO timestamp
   endTime: string; // ISO timestamp
   description: string;
