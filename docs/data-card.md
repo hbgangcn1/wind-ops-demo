@@ -67,7 +67,7 @@
   4 确认异常
 ```
 
-**分类直方图**:
+**事件分类计数**（按事件分类的频数，页面以文字计数展示，不是图形直方图）:
 - confirmed_anomaly: 4 (WT-03, WT-05, WT-07, WT-09)
 - data_quality: 2 (WT-02, WT-06)
 - external_constraint: 1 (WT-08)

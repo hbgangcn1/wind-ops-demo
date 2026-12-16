@@ -79,7 +79,7 @@ unreviewed and undocumented is unfinished; this build ends with the finish revie
 
 **Primary action:** `查看真实试点清单` moves to the real-pilot checklist. Persistent page navigation keeps the other three product routes available.
 
-**Proof:** The page records synthetic origin and fixed seed; coverage of 10 turbines, 30 days, 10-minute intervals, and 43,200 timestamps; every injected condition; baseline fitting that excludes anomaly windows; the 218/14/4 convergence and 4/2/1/1/6 classification histogram; R1-R4 and supporting rule catalogs; the published health-score formula; work-order policy; limitations; and the real-pilot checklist.
+**Proof:** The page records synthetic origin and fixed seed; coverage of 10 turbines, 30 days, 10-minute intervals, and 43,200 timestamps; every injected condition; baseline fitting that excludes anomaly windows; the 218/14/4 convergence and 4/2/1/1/6 event classification counts; R1-R4 and supporting rule catalogs; the published health-score formula; work-order policy; limitations; and the real-pilot checklist.
 
 **Constraints:** The synthetic label stays visible and the page explicitly makes no accuracy claim. Limitations sit beside capabilities, including the lack of fast dynamics, vibration spectra, blade inspection, control actions, and real fault labels. Long tables need keyboard access, readable labels, and a contained narrow-screen treatment rather than document overflow.
 

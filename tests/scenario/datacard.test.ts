@@ -124,7 +124,7 @@ describe('classification histogram — computed from events', () => {
       maintenance: 1,
       dismissedBenign: 6,
     });
-    expect(histogramHeading(histogram)).toBe('分类直方图：4 / 2 / 1 / 1 / 6');
+    expect(histogramHeading(histogram)).toBe('事件分类计数：4 / 2 / 1 / 1 / 6');
   });
 
   test('generated histogram follows the scenario\u2019s own events', () => {
@@ -137,7 +137,7 @@ describe('classification histogram — computed from events', () => {
       dismissedBenign: 0,
     });
     expect(histogram.confirmedAnomalies).toBe(GENERATED_BUNDLE.dataCard.funnel.confirmed);
-    expect(histogramHeading(histogram)).toBe('分类直方图：1 / 1 / 0 / 0 / 0');
+    expect(histogramHeading(histogram)).toBe('事件分类计数：1 / 1 / 0 / 0 / 0');
   });
 
   test('zero events yield an all-zero histogram without crashing', () => {
@@ -149,7 +149,7 @@ describe('classification histogram — computed from events', () => {
       maintenance: 0,
       dismissedBenign: 0,
     });
-    expect(histogramHeading(histogram)).toBe('分类直方图：0 / 0 / 0 / 0 / 0');
+    expect(histogramHeading(histogram)).toBe('事件分类计数：0 / 0 / 0 / 0 / 0');
   });
 });
 
@@ -384,7 +384,7 @@ describe('zero-confirmed scenario — empty data card state without crash', () =
     expect(rows).toEqual([]);
     expect(injectionCaption(rows)).toBe('合成故障注入与非故障场景');
     expect(histogramHeading(computeClassificationHistogram(ZERO_BUNDLE.events))).toBe(
-      '分类直方图：0 / 0 / 0 / 0 / 0'
+      '事件分类计数：0 / 0 / 0 / 0 / 0'
     );
   });
 });

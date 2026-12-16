@@ -172,11 +172,11 @@ export function computeClassificationHistogram(events: EventRecord[]): Classific
   return histogram;
 }
 
-/** Histogram heading, e.g. 分类直方图：4 / 2 / 1 / 1 / 6. */
+/** Classification counts heading, e.g. 事件分类计数：4 / 2 / 1 / 1 / 6. */
 export function histogramHeading(histogram: ClassificationHistogram): string {
   const { confirmedAnomalies, dataQuality, externalConstraint, maintenance, dismissedBenign } =
     histogram;
-  return `分类直方图：${confirmedAnomalies} / ${dataQuality} / ${externalConstraint} / ${maintenance} / ${dismissedBenign}`;
+  return `事件分类计数：${confirmedAnomalies} / ${dataQuality} / ${externalConstraint} / ${maintenance} / ${dismissedBenign}`;
 }
 
 /** Convergence section description from the scenario's funnel counts. */
