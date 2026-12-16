@@ -10,6 +10,8 @@
 
 - GitHub Pages: https://hbgangcn1.github.io/wind-ops-demo/
 - 场景实验: https://hbgangcn1.github.io/wind-ops-demo/scenario-lab
+- 使用手册 PDF: https://hbgangcn1.github.io/wind-ops-demo/manual/wind-ops-user-manual.pdf
+- 手册文件: [public/manual/wind-ops-user-manual.pdf](public/manual/wind-ops-user-manual.pdf)
 - 源码仓库: https://github.com/hbgangcn1/wind-ops-demo
 
 ## 界面截图

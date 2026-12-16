@@ -33,6 +33,7 @@ GITHUB_PAGES=true bun run build
 - `dist/404.html`：`dist/index.html` 的副本，GitHub Pages 用它把未知路径交给 SPA 路由
 - `dist/data/`：静态 JSON 数据
 - `dist/data/scada/`：10 台风机数据
+- `dist/manual/wind-ops-user-manual.pdf`：PDF 使用手册
 
 `GITHUB_PAGES=true` 必须设置，否则资源路径会是 `/assets/...`，在项目子路径下 404。
 
@@ -59,7 +60,7 @@ git worktree add --orphan -b gh-pages ../wind-ops-demo-pages
 
 ```bash
 cd ../wind-ops-demo-pages
-rm -rf assets data index.html 404.html .nojekyll
+rm -rf assets data manual index.html 404.html .nojekyll
 cp -r ../wind-ops-demo/dist/. .
 touch .nojekyll
 ```
@@ -72,6 +73,7 @@ index.html
 .nojekyll
 assets/
 data/
+manual/
 ```
 
 ### 3. 提交并推送
