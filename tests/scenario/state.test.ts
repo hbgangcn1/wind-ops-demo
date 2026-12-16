@@ -20,6 +20,7 @@ import {
   SCENARIO_STORAGE_KEY,
   PRESET_SCENARIO_ID,
   applyScenarioConfig,
+  buildAbsoluteScenarioShareUrl,
   buildScenarioShareUrl,
   clearStoredScenarioConfig,
   commitScenarioApply,
@@ -414,6 +415,22 @@ describe('scenario share URL — round-trip', () => {
       `/diagnosis/wt-05?scenario=${token}#evidence`,
     );
     expect(buildScenarioShareUrl('/fleet', token, '')).toBe(`/fleet?scenario=${token}`);
+  });
+
+  test('absolute share URL keeps the deployed base path from window.location', () => {
+    const token = tokenOf(R1_WT05);
+    expect(
+      buildAbsoluteScenarioShareUrl(
+        { origin: 'https://hbgangcn1.github.io', pathname: '/wind-ops-demo/scenario-lab', hash: '' },
+        token,
+      ),
+    ).toBe(`https://hbgangcn1.github.io/wind-ops-demo/scenario-lab?scenario=${token}`);
+    expect(
+      buildAbsoluteScenarioShareUrl(
+        { origin: 'https://hbgangcn1.github.io', pathname: '/wind-ops-demo/', hash: '#summary' },
+        token,
+      ),
+    ).toBe(`https://hbgangcn1.github.io/wind-ops-demo/?scenario=${token}#summary`);
   });
 
   test('scenarioShareToken equals the canonical codec token and encodes the preset short', () => {

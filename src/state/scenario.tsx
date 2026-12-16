@@ -33,7 +33,7 @@ import { createScenarioRepository } from '@/data/scenario-repository';
 import type { ScenarioLoaders } from '@/data/scenario-repository';
 import type { ScenarioBundle } from '@/scenario/generate';
 import {
-  buildScenarioShareUrl,
+  buildAbsoluteScenarioShareUrl,
   clearStoredScenarioConfig,
   commitScenarioApply,
   planScenarioApply,
@@ -173,11 +173,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
   const shareUrl = useMemo(() => {
     const token = scenarioShareToken(state.config);
     if (token === null) return null;
-    return `${window.location.origin}${buildScenarioShareUrl(
-      location.pathname,
-      token,
-      location.hash,
-    )}`;
+    return buildAbsoluteScenarioShareUrl(window.location, token);
   }, [state.config, location.pathname, location.hash]);
 
   const value = useMemo<ScenarioContextValue>(

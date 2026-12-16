@@ -165,6 +165,17 @@ export function buildScenarioShareUrl(pathname: string, token: string, hash = ''
   return `${pathname}?scenario=${token}${suffix}`;
 }
 
+export type ScenarioShareLocation = { origin: string; pathname: string; hash: string };
+
+/**
+ * Absolute share URL from the browser's real location. Router locations omit
+ * the deployment basename (e.g. `/wind-ops-demo/`), so callers must pass
+ * `window.location` rather than `useLocation()`.
+ */
+export function buildAbsoluteScenarioShareUrl(location: ScenarioShareLocation, token: string): string {
+  return `${location.origin}${buildScenarioShareUrl(location.pathname, token, location.hash)}`;
+}
+
 /** Share token of a validated config; null when invalid or over the length cap. */
 export function scenarioShareToken(config: ScenarioConfig): string | null {
   const encoded = encodeScenarioConfig(config);
